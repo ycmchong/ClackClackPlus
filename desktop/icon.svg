@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="fur" x2="0" y2="1">
+      <stop stop-color="#48435a"/><stop offset="1" stop-color="#181525"/>
+    </linearGradient>
+    <linearGradient id="iris" x2="0" y2="1">
+      <stop stop-color="#65e3ac"/><stop offset="1" stop-color="#e3ff97"/>
+    </linearGradient>
+    <g id="half">
+      <path fill="#ffac99" d="M39 99Q30 69 32 43Q55 53 73 78Q51 84 39 99"/>
+      <ellipse fill="url(#iris)" cx="77" cy="134" rx="36" ry="39" transform="rotate(-18 77 134)"/>
+      <ellipse fill="#121322" cx="83" cy="132" rx="16" ry="31"/>
+      <circle fill="#fff" r="8" cx="72" cy="117"/>
+      <path class="detail" d="M26 170l19-3m-13 18 17-8" stroke="#92849b" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#fur)" stroke="#fff5dc" stroke-width="10" stroke-linejoin="round"
+    d="M18 108Q6 58 13 25Q15 10 30 16Q62 28 94 63Q128 54 162 63Q194 28 226 16Q241 10 243 25Q250 58 238 108C266 177 213 219 157 232Q128 243 99 232C43 219 -10 177 18 108Z"/>
+  <use href="#half"/><use href="#half" transform="translate(256 0) scale(-1 1)"/>
+  <path class="detail" d="M128 186q-11 20-25 7m25-7q11 20 25 7" fill="none" stroke="#fff5dc" stroke-width="6" stroke-linecap="round"/>
+  <path fill="#ffab9a" d="M116 172Q128 169 140 172Q146 176 132 187Q128 191 124 187Q110 176 116 172"/>
+</svg>

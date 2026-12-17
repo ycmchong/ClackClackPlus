@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clack Clack · 猫咪预览</title>
+  <style>
+    /*original-style*/
+    .preview #app {
+      padding: 24px 10px;
+      min-height: 100dvh;
+      justify-content: center;
+    }
+    .preview .preview-footer {
+      margin-top: 0;
+    }
+    .preview .pet-controls,
+    .preview .preview-tag,
+    .preview-footer p {
+      display: none;
+    }
+    #tools {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin: 0 auto 14px;
+      font-size: 14px;
+    }
+    #tools select,
+    #tools button {
+      font: inherit;
+      color: #31573f;
+      border: 1px solid #b9ceb7;
+      background: #fffef6;
+      border-radius: 12px;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+    #tools button[aria-pressed="true"] {
+      background: #34664a;
+      color: white;
+    }
+    #help {
+      font-size: 12px;
+      color: #546950;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .preview .demo-buttons {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    @media (max-width: 540px) {
+      .preview .stage-shell {
+        transform: none;
+        margin-bottom: 0;
+        zoom: var(--fit);
+      }
+    }
+  </style>
+  <main id="app"></main>
+  <div id="tools">
+    <button id="pair" aria-pressed="false">双猫模式</button>
+    <select id="cats" aria-label="猫咪品种"></select>
+    <button id="next">下一只 →</button>
+    <select id="buddy" aria-label="鼠标猫" hidden></select>
+    <button id="swap" hidden>交换分工</button>
+    <button id="dj" aria-pressed="false">♫ Party Time</button>
+  </div>
+  <div id="help" role="status">正在载入猫咪…</div>
+  <script type="module">
+    const assets = /*assets*/;
+    const urls = new Map();
+    const help = document.querySelector("#help");
+    function load(name) {
+      if (urls.has(name)) return urls.get(name);
+      const bytes = Uint8Array.from(atob(assets[name]), (c) => c.charCodeAt(0));
+      let body = bytes,
+        type = "audio/wav";
+      if (name.endsWith(".js")) {
+        type = "text/javascript";
+        body = new TextDecoder()
+          .decode(bytes)
+          .replace(/"(?:\.\/|\/assets\/)([\w.-]+\.(?:js|wav))"/g, (_, file) =>
+            JSON.stringify(load(file)),
+          );
+      }
+      const url = URL.createObjectURL(new Blob([body], { type }));
+      urls.set(name, url);
+      return url;
+    }
+    async function start() {
+      const main = await import(load("index.js"));
+      const api = window.__mosslingDebug;
+      const cats = document.querySelector("#cats"),
+        dj = document.querySelector("#dj");
+      const { breedNames } = await import(load("breeds.js"));
+      const names = breedNames();
+      for (const [id, label] of Object.entries(names)) cats.add(new Option(label, id));
+      const pair=document.querySelector("#pair"), buddy=document.querySelector("#buddy"), swap=document.querySelector("#swap");
+      for (const [id,label] of Object.entries(names)) buddy.add(new Option(label,id));
+      pair.onclick=()=>api.setSettings({duo:!api.snapshot().settings.duo});
+      buddy.onchange=()=>api.setSettings({mouseBreed:buddy.value});
+      swap.onclick=()=>api.setSettings({swapRoles:true});
+      const app = document.querySelector("#app");
+      app.insertBefore(document.querySelector("#tools"), app.querySelector(".preview-footer"));
+      app.append(help);
+      function fit() {
+        app.style.setProperty(
+          "--fit",
+          Math.min(0.95, (innerWidth - 24) / app.querySelector(".stage-shell").offsetWidth),
+        );
+      }
+      fit();
+      addEventListener("resize", fit);
+      cats.onchange = () => api.setSettings({ breed: cats.value });
+      document.querySelector("#next").onclick = () => {
+        cats.selectedIndex = (cats.selectedIndex + 1) % cats.length;
+        cats.onchange();
+      };
+      dj.onclick = () =>
+        api.setSettings({ workMode: api.snapshot().settings.workMode === "dj" ? "desk" : "dj" });
+      const desktop = window.chrome?.webview;
+      let audioEnabled = false;
+      desktop?.addEventListener("message", ({data}) => {
+        if (data.action === "audio" && audioEnabled) main.pulse(data.frame);
+      });
+      let previous = -1;
+      function sync() {
+        const cfg = api.snapshot().settings;
+        pair.setAttribute("aria-pressed",String(!!cfg.duo));
+        buddy.hidden=swap.hidden=!cfg.duo;
+        if(buddy.value!==cfg.mouseBreed) buddy.value=cfg.mouseBreed;
+        if (cats.value !== cfg.breed && document.activeElement !== cats) cats.value = cfg.breed;
+        for (const option of cats.options) {
+          const name = cfg.breedNames?.[option.value] || names[option.value];
+          const label = (cfg.duo && !desktop ? "键盘 · " : "") + name;
+          const other = buddy.options[option.index];
+          if(other.text!=="鼠标 · "+name) other.text="鼠标 · "+name;
+          if (option.text !== label) option.text = label;
+        }
+        const playing = cfg.workMode === "dj";
+        const note = cfg.paused
+          ? "已暂停，请在设置中恢复"
+          : playing
+            ? "模拟节拍 · 120 BPM · 再次点击 Party Time 返回键盘"
+            : "在页面内敲键盘、移动鼠标，或点击上方按钮演示动作";
+        if (help.textContent !== note) {
+          help.textContent = note;
+          dj.setAttribute("aria-pressed", String(playing));
+          for (const b of document.querySelectorAll("[data-demo]")) b.hidden = playing;
+        }
+        if (desktop) {
+          const enabled = playing && !cfg.paused;
+          if (enabled !== audioEnabled) {
+            audioEnabled = enabled;
+            desktop.postMessage({action:"audioMode", enabled});
+          }
+          return;
+        }
+        if (!playing || cfg.paused || document.hidden) return;
+        const t = performance.now() / 500,
+          beat = Math.floor(t),
+          kick = Math.exp(-5 * (t - beat));
+        main.pulse({
+          status: "playing",
+          playing: true,
+          bpm: 120,
+          beat: previous !== beat,
+          energy: 0.52 + 0.35 * kick,
+          bass: kick,
+          mid: 0.5 + 0.32 * Math.sin(t),
+          high: 0.5 + 0.4 * Math.cos(3 * t),
+          vuLeft: 0.36 + 0.55 * kick,
+          vuRight: 0.45 + 0.36 * Math.sin(t * 4),
+        });
+        previous = beat;
+      }
+      function refresh() {
+        sync();
+        setTimeout(refresh, dj.getAttribute("aria-pressed") === "true" ? 50 : 180);
+      }
+      if (desktop) {
+        window.addEventListener("pet-config", sync);
+        sync();
+      } else refresh();
+    }
+    start().catch((error) => {
+      help.textContent = "预览加载失败，请用新版 Chrome 或 Edge 打开。";
+      console.error(error);
+    });
+  </script>
+</html>

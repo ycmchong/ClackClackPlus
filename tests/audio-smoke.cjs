@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
  try{
  const page=await browser.newPage();
  await page.addInitScript(()=>{
-   window.chrome ??= {}; const host=window.chrome.webview=new EventTarget();
+   const host=window.petHost=new EventTarget();
    host.postMessage=msg=>window.last=msg;
  });
  page.on("pageerror",e=>console.log(e.message)); await page.goto(require('url').pathToFileURL(require('path').resolve('Clack-Clack.html')).href);
@@ -15,7 +15,7 @@ const assert = require("node:assert/strict");
  for(const duo of [false,true]){
  const samples=await page.evaluate(async(duo)=>{
   const api=__mosslingDebug,wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const audio=playing=>chrome.webview.dispatchEvent(new MessageEvent("message",{data:{action:"audio",frame:{playing,beat:playing,energy:.9,bass:.8,mid:.5,high:.4,vuLeft:.4,vuRight:.5,bpm:110}}}));
+  const audio=playing=>window.petHost.dispatchEvent(new MessageEvent("message",{data:{action:"audio",frame:{playing,beat:playing,energy:.9,bass:.8,mid:.5,high:.4,vuLeft:.4,vuRight:.5,bpm:110}}}));
   await api.setSettings({duo,workMode:"dj"});await wait(3050);
   const state=()=>[api.musicPlaying(),api.snapshot().pose.active,api.snapshot().headphones];
   const result=[window.last.enabled,state()];

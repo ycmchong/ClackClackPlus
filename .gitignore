@@ -1,15 +1,4 @@
-/desktop/bin/
-/desktop/obj/
-/desktop/packages/
 /node_modules/
 /dist/
 /Clack-Clack.html
-/test*.png
-/test*.json
-/test-error.txt
-/--test-*.json
-/audio-test.txt
-/icon-preview.png
-/sleep-preview.gif
 /artifacts/
-/original/

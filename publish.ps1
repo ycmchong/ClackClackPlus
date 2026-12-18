@@ -29,25 +29,22 @@ try {
     $registration = Get-ItemProperty -LiteralPath $runKey -ErrorAction SilentlyContinue
     $startup = $registration.$runName
     # Only old personal builds in this project. Never touch installers or profiles.
-    foreach($folder in @($dist, (Join-Path $PSScriptRoot 'desktop/bin/publish'), (Join-Path $PSScriptRoot 'desktop/bin/Release/net8.0-windows/win-x64'), (Join-Path $PSScriptRoot 'desktop/bin/Release/net8.0-windows10.0.19041.0/win-x64'))){
-        if(!(Test-Path -LiteralPath $folder)) {continue}
-        foreach($exe in Get-ChildItem -LiteralPath $folder -File -Filter 'ClackClack-Personal*.exe'){
-            if($exe.Name -eq $name -or $exe.Name -notmatch '^ClackClack-Personal(?:-v([0-9]+(?:\.[0-9]+){0,3}))?\.exe$'){continue}
-            $old = $Matches[1]
-            if($old -and [version]($old -replace '^([0-9]+)$','$1.0') -ge [version]$version){continue}
-            if ($startup -eq ('"' + $exe.FullName + '"') -or $startup -eq $exe.FullName) {
-                $newCommand = '"' + $dest + '"'
-                if ((Get-ItemPropertyValue -LiteralPath $runKey -Name $runName) -ne $startup) {
-                    throw "Startup changed during release. Old EXE retained."
-                }
-                Set-ItemProperty -LiteralPath $runKey -Name $runName -Value $newCommand
-                if ((Get-ItemPropertyValue -LiteralPath $runKey -Name $runName) -ne $newCommand) {
-                    throw "Startup migration failed. Old EXE retained."
-                }
-                $startup = $newCommand
+    foreach($exe in Get-ChildItem -LiteralPath $dist -File -Filter 'ClackClack-Personal*.exe'){
+        if($exe.Name -eq $name -or $exe.Name -notmatch '^ClackClack-Personal(?:-v([0-9]+(?:\.[0-9]+){0,3}))?\.exe$'){continue}
+        $old = $Matches[1]
+        if($old -and [version]($old -replace '^([0-9]+)$','$1.0') -ge [version]$version){continue}
+        if ($startup -eq ('"' + $exe.FullName + '"') -or $startup -eq $exe.FullName) {
+            $newCommand = '"' + $dest + '"'
+            if ((Get-ItemPropertyValue -LiteralPath $runKey -Name $runName) -ne $startup) {
+                throw "Startup changed during release. Old EXE retained."
             }
-            Remove-Item -LiteralPath $exe.FullName
+            Set-ItemProperty -LiteralPath $runKey -Name $runName -Value $newCommand
+            if ((Get-ItemPropertyValue -LiteralPath $runKey -Name $runName) -ne $newCommand) {
+                throw "Startup migration failed. Old EXE retained."
+            }
+            $startup = $newCommand
         }
+        Remove-Item -LiteralPath $exe.FullName
     }
     Get-Item -LiteralPath $dest
 } finally { Pop-Location }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-version="__PET_VERSION__">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Clack Clack · 猫咪预览</title>
@@ -121,7 +121,7 @@
       };
       dj.onclick = () =>
         api.setSettings({ workMode: api.snapshot().settings.workMode === "dj" ? "desk" : "dj" });
-      const desktop = window.chrome?.webview;
+      const desktop = window.petHost;
       let audioEnabled = false;
       desktop?.addEventListener("message", ({data}) => {
         if (data.action === "audio" && audioEnabled) main.pulse(data.frame);

@@ -23,9 +23,9 @@ try {
     Copy-Item "$root/native/tauri.conf.json" "$dir/native"
     Copy-Item "$root/publish.ps1" $dir
     $dir = (Resolve-Path -LiteralPath $dir).Path
-    $old = Join-Path $dir 'dist/ClackClack-Personal-v6.0.exe'
+    $old = Join-Path $dir 'dist/ClackClack-Personal-v7.0.0.exe'
     $dest = Join-Path $dir "dist/$exe"
-    foreach($initial in @($null,'"C:\Other\ClackClack-Personal-v6.0.exe"',('"' + $old + '"'),$old)){
+    foreach($initial in @($null,'"C:\Other\ClackClack-Personal-v7.0.0.exe"',('"' + $old + '"'),$old)){
         $mock.entry=$initial
         $mock.writes=0
         Set-Content -LiteralPath $old -Value 'test fixture'

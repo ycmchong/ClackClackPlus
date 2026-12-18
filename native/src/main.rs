@@ -246,9 +246,6 @@ impl Pet {
                 self.ready = true;
                 if self.test.is_empty() {
                     self.show();
-                    let _ = self.w.eval(
-                        "if(window.importedV6)window.petHost.postMessage({action:'migrated'})",
-                    );
                 } else {
                     let _ = self.w.eval(format!(
                         "window.testMode={:?};{}",
@@ -288,11 +285,6 @@ impl Pet {
             "blank" => {
                 self.blank = d["blank"] == true;
                 self.apply_hit();
-            }
-            "migrated" if self.test.is_empty() => {
-                if let Some(dir) = self.path.parent() {
-                    let _ = std::fs::remove_file(dir.join("v6-preferences.json"));
-                }
             }
             "audioMode" => {
                 self.audio_mode = d["enabled"] == true;
@@ -379,18 +371,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![pet])
         .setup(move |app| {
             let path = root.join("placement-v5.json");
-            let prefs=std::fs::read(root.join("v6-preferences.json")).ok()
-              .and_then(|data|serde_json::from_slice::<Value>(&data).ok()).unwrap_or_default();
-            let init=format!(r#"if(location.hostname==='tauri.localhost'&&window===top){{
-              const prefs={prefs};
-              if(prefs){{
-                for(const [key,value] of Object.entries(prefs)){{
-                  if(key.startsWith('clack-clack.preview.')&&typeof value==='string'&&localStorage.getItem(key)===null)
-                    localStorage.setItem(key,value);
-                }}
-                window.importedV6=true;
-              }}
-            }}"#);
             let w = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Clack Clack · 个人版")
                 .decorations(false)
@@ -402,7 +382,6 @@ fn main() {
                 .focusable(false)
                 .visible(false)
                 .inner_size(564., 480.)
-                .initialization_script(init)
                 .data_directory(root.join("WebView7"))
                 .on_navigation(|u| {
                     matches!(u.host_str(), Some("tauri.localhost")) && u.path() == "/index.html"
@@ -411,11 +390,11 @@ fn main() {
                 .devtools(false)
                 .build()?;
             let h = w.hwnd()?.0;
-            w.with_webview(|view|unsafe{
-                if let Ok(settings)=view.controller().CoreWebView2().and_then(|c|c.Settings()){
-                  let _=settings.SetAreDefaultContextMenusEnabled(false);
-                  let _=settings.SetIsZoomControlEnabled(false);
-                  let _=settings.SetAreDevToolsEnabled(false);
+            w.with_webview(|view| unsafe {
+                if let Ok(settings) = view.controller().CoreWebView2().and_then(|c| c.Settings()) {
+                    let _ = settings.SetAreDefaultContextMenusEnabled(false);
+                    let _ = settings.SetIsZoomControlEnabled(false);
+                    let _ = settings.SetAreDevToolsEnabled(false);
                 }
             })?;
             if !unsafe { input::attach(h) } {

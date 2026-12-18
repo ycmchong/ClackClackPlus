@@ -18,7 +18,7 @@ const file=require('node:url').pathToFileURL(require('node:path').resolve('Clack
   await set({breed:'black',handoverAnimation:false,duelVoice:false});
   await p.click('#pair');await wait(420);
   assert.equal((await snap()).settings.breed,'devon');
-  await shot('pair6');
+  await shot('duo-pair');
   await emit({action:'move',x:72,y:-450});
   await emit({action:'keycaps',held:['KeyD','KeyJ']});
   await emit({action:'mouse',flags:1});await wait(120);
@@ -27,12 +27,12 @@ const file=require('node:url').pathToFileURL(require('node:path').resolve('Clack
   assert.ok(s.pose.mouseReach<.01 && s.partner.mouseReach>.9);
   assert.deepEqual(s.pose.bubbles.map(k=>k.code),['KeyD','KeyJ']);
   assert.deepEqual(s.partner.bubbles.map(k=>k.code),['MouseLeft']);
-  await shot('input6');
+  await shot('duo-input');
   await emit({action:'resetInput'});await set({privacyMode:true});
   await emit({action:'activity'});await emit({action:'mouse',flags:4});await wait(130);
   s=await snap();assert.equal(s.partner.bubbles[0].code,'Masked');assert.equal(s.pose.bubbles[0].code,'Masked');
-  await set({privacyMode:false,workMode:'dj'});await wait(900);await shot('music6');
-  await set({workMode:'desk',mirrorMode:false,scale:1.4,showNumpad:true});await wait(600);await shot('large6');
+  await set({privacyMode:false,workMode:'dj'});await wait(900);await shot('duo-music');
+  await set({workMode:'desk',mirrorMode:false,scale:1.4,showNumpad:true});await wait(600);await shot('duo-large');
   await p.click('#swap');await wait(240);
   await p.reload();await p.waitForFunction(()=>window.__mosslingDebug?.snapshot().settings.duo,null,{timeout:3000});
   s=await snap();assert.equal(s.settings.breed,'american');assert.equal(s.settings.mouseBreed,'devon');

@@ -4,8 +4,6 @@ import {
   t as K,
   l as _e,
   C as Kt,
-  c as ce,
-  i as g,
   D as at,
   K as st,
   L as nt,
@@ -685,7 +683,7 @@ function ua(o, a = "us", e = H(), n = !1) {
     ? { ...Y(r.x + r.width / 2, r.y + r.height / 2, Pt), side: r.side }
     : void 0;
 }
-const z = "0.2.44",
+const z = document.documentElement.dataset.version,
   Le = "clack-clack.preview.breed",
   ze = ["MouseLeft", "MouseMiddle", "MouseRight", "MouseBack", "MouseForward"],
   Qe = [
@@ -699,108 +697,7 @@ const z = "0.2.44",
     "keyboardSound",
     "mouseSound",
   ],
-  b = !window.petHost && "__TAURI_INTERNALS__" in window,
-  R = b && navigator.platform.startsWith("Win"),
-  windowsHost = !!window.chrome?.webview,
-  supportsStartup = b || windowsHost;
-class Ut {
-  constructor() {
-    this.cleanups = [];
-  }
-  async start(a, e, n) {
-    return (
-      this.cleanups.push(
-        await ce("pet-input", (i) => a(i.payload), { target: "main" }),
-      ),
-      this.cleanups.push(await ce("pet-settings", (i) => e(i.payload))),
-      this.cleanups.push(await ce("pet-action", (i) => n(i.payload))),
-      g("get_state")
-    );
-  }
-  updateSettings(a) {
-    return g("update_settings", { patch: a });
-  }
-  hitRegions(a) {
-    return g("set_hit_regions", { regions: a });
-  }
-  async permission(a, e = !1) {
-    return g(e ? "open_privacy_settings" : "request_permission", { kind: a });
-  }
-  drag() {
-    return g("begin_drag");
-  }
-  checkUpdate() {
-    return g("check_update");
-  }
-  async downloadUpdate(a) {
-    return (await g("download_update", { file: a })).path;
-  }
-  cancelUpdate() {
-    return g("cancel_update");
-  }
-  revealDownload(a) {
-    return g("reveal_download", { path: a });
-  }
-  openLink(a) {
-    return g("open_link", { url: a });
-  }
-  autostartEnabled() {
-    return g("autostart_enabled");
-  }
-  diagNote(a) {
-    return g("diag_note", { note: a });
-  }
-  rendererHeartbeat() {
-    return g("renderer_heartbeat");
-  }
-  showPetMenu() {
-    return g("show_pet_menu");
-  }
-  presentWin7Frame(a, e, n, i, r, d, p) {
-    const f = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-    return g("present_win7_frame", f, {
-      headers: {
-        "x-width": String(e),
-        "x-height": String(n),
-        "x-rx": String(i),
-        "x-ry": String(r),
-        "x-rw": String(d),
-        "x-rh": String(p),
-      },
-    });
-  }
-  petHidden() {
-    return g("pet_hidden");
-  }
-  setPetHidden(a) {
-    return g("set_pet_hidden", { hidden: a });
-  }
-  pickFullscreenApp() {
-    return g("pick_fullscreen_app");
-  }
-  listRunningApps() {
-    return g("list_running_apps");
-  }
-  setAutostart(a) {
-    return g("set_autostart", { enabled: a });
-  }
-  async onUpdateProgress(a) {
-    return ce("update-progress", (e) => a(e.payload));
-  }
-  reset() {
-    return g("reset_position");
-  }
-  resetWindowBounds(a, e) {
-    return g("reset_window_bounds", { width: a, height: e });
-  }
-  quit() {
-    return g("quit_app");
-  }
-  demo() {}
-  dispose() {
-    this.cleanups.forEach((a) => a()), (this.cleanups = []);
-  }
-}
+  windowsHost = !!window.petHost;
 const Ze = () => ({
   inputMonitoring: !1,
   accessibility: !1,
@@ -828,7 +725,7 @@ function Ht() {
                   ? "uk"
                   : "us";
 }
-class jt {
+class PetController {
   constructor() {
     (this.settings = { ...at, hideInFullscreen:false, duo:false, keyboardBreed:"devon", mouseBreed:"american" }),
       (this.keys = new Set()),
@@ -1007,7 +904,7 @@ class jt {
         (this.settings.autoSwapMinutes = l);
     } catch {}
     this.syncAutoSwap();
-    const desktop=!!window.chrome?.webview;
+    const desktop=windowsHost;
     const n = (i, handler) => {
       // Raw mouse messages already cover the desktop. A second DOM path
       // used to send duplicate moves and wheel pulses over the pet.
@@ -1129,19 +1026,13 @@ class jt {
       this.settings
     );
   }
-  async hitRegions() {}
   async permission() {
     return Ze();
   }
-  async drag() {}
   async reset() {
     this.cursor = { x: 345, y: 135 };
     this.flushInput();
   }
-  async resetWindowBounds() {
-    return "";
-  }
-  async quit() {}
   demo(a) {
     const later=(fn,ms)=>setTimeout(()=>{fn();this.flushInput();},ms);
     if (
@@ -1209,21 +1100,6 @@ class jt {
         );
     this.flushInput();
   }
-  async checkUpdate() {
-    return {
-      current: z,
-      available: !1,
-      version: null,
-      notes: null,
-      size: null,
-      file: null,
-    };
-  }
-  async downloadUpdate() {
-    throw new Error(K().toast.previewOnlyUpdate);
-  }
-  async cancelUpdate() {}
-  async revealDownload() {}
   async openLink(a) {
     window.open(a, "_blank", "noopener");
   }
@@ -1232,13 +1108,6 @@ class jt {
     return { enabled: !1, requiresApproval: !1 };
   }
   async diagNote() {}
-  async rendererHeartbeat() {}
-  async showPetMenu() {}
-  async presentWin7Frame() {}
-  async petHidden() {
-    return !1;
-  }
-  async setPetHidden() {}
   async pickFullscreenApp() {
     if(windowsHost) return window.petDesktop("browse");
     return null;
@@ -1251,9 +1120,6 @@ class jt {
     if(windowsHost) return window.petDesktop("setStartup",enabled);
     throw new Error(K().toast.previewOnlyAutostart);
   }
-  async onUpdateProgress() {
-    return () => {};
-  }
   dispose() {
     this.cleanups.forEach((a) => a()),
       this.timers.forEach(clearTimeout),
@@ -1261,7 +1127,7 @@ class jt {
       this.autoSwapTimer && clearInterval(this.autoSwapTimer);
   }
 }
-const m = b ? new Ut() : new jt(),
+const m = new PetController(),
   Ft = "/assets/mahjong-Bh9MpIJ0.wav",
   Vt = "/assets/mx-clear-C6CfiewP.wav",
   Gt = "/assets/mx-blue-oA6fP-ra.wav",
@@ -1814,7 +1680,7 @@ function sa(o, a) {
               ${p("hideInFullscreen", d)}
               <div class="fullscreen-add">
                 <button class="secondary-button" id="add-fullscreen-app" type="button">${e.general.addApp}</button>
-                <button class="secondary-button" id="browse-fullscreen-app" type="button" ${R || windowsHost ? "" : "hidden"}>${e.general.browse}</button>
+                <button class="secondary-button" id="browse-fullscreen-app" type="button" ${windowsHost ? "" : "hidden"}>${e.general.browse}</button>
               </div>
               <div id="running-apps" class="running-apps-host"></div>
               <div id="fullscreen-apps" class="fullscreen-apps"></div>
@@ -1822,7 +1688,7 @@ function sa(o, a) {
             <h3>${e.general.desktop}</h3>
             <div class="pref-group">
               ${p("alwaysOnTop")}
-              ${b && navigator.platform.startsWith("Mac") ? p("showOnAllSpaces") : ""}
+
               ${p("clickThrough")}
               <div class="pref-row">
                 <div><label class="pref-label" for="stream-background">${e.general.streamBackground[0]}</label><p id="stream-background-note">${e.general.streamBackground[1]}</p></div>
@@ -1883,8 +1749,8 @@ function sa(o, a) {
               </div>
             </div>
             <h3>${e.privacy.permissions}</h3>
-            ${R || windowsHost ? `<p class="pref-note">${e.privacy.windowsNote}</p>` : ""}
-            <div class="pref-group" ${R || windowsHost ? "hidden" : ""}>
+            ${windowsHost ? `<p class="pref-note">${e.privacy.windowsNote}</p>` : ""}
+            <div class="pref-group" ${windowsHost ? "hidden" : ""}>
               <div class="pref-row permission-row">
                 <div><span class="pref-label">${e.privacy.inputMonitoring}</span><p id="input-permission-note">${e.privacy.inputMonitoringNote}</p></div>
                 <div class="permission-actions">
@@ -1905,10 +1771,6 @@ function sa(o, a) {
               <span>${e.about.version} ${z}</span>
               <p>${e.about.tagline}</p>
             </div>
-            <h3>${e.about.updates}</h3>
-            <div class="pref-group" id="update-card">
-              <div id="update-body" class="update-body"></div>
-            </div>
             <h3>${e.about.downloadSection}</h3>
             <div class="pref-group">
               <div class="pref-row">
@@ -1924,7 +1786,7 @@ function sa(o, a) {
             <div class="pref-group notes">
               <p class="pref-note">${e.about.privacyNotes[0]}</p>
               <p class="pref-note">${e.about.privacyNotes[1]}</p>
-              <p class="pref-note">${e.about.privacyNotes[R ? 3 : 2]}</p>
+              <p class="pref-note">${e.about.privacyNotes[windowsHost ? 3 : 2]}</p>
             </div>
           </section>
         </div>
@@ -2099,7 +1961,6 @@ function sa(o, a) {
   }
   function Oe(t) {
     const s = t.permissions,
-      c = s.listenerRunning,
       u =
         t.paused || h.paused
           ? e.input.status.paused
@@ -2108,33 +1969,16 @@ function sa(o, a) {
             : h.privacyMode
               ? e.privacy.privacyMode[0]
               : e.input.status.following;
-    l("#permission-description").textContent = windowsHost ? u : b
-      ? c
-        ? u
-        : R
-          ? e.input.status.connecting
-          : s.message || e.input.status.waiting
-      : e.input.status.preview;
+    l("#permission-description").textContent = windowsHost ? u : e.input.status.preview;
     const w = l("#permission-badge");
-    (w.textContent = windowsHost ? e.input.badge.connected : b
-      ? c
-        ? e.input.badge.connected
-        : s.inputMonitoring
-          ? e.input.badge.connecting
-          : e.input.badge.pending
-      : e.input.badge.preview),
-      w.classList.toggle("is-ready", windowsHost || (b && c)),
-      (l("#connection-help").hidden = !b || c || s.inputMonitoring);
-    const E = s.inputMonitoring || c;
-    (l("#input-permission-note").textContent = b
-      ? E
-        ? e.privacy.inputMonitoringGranted
-        : e.privacy.inputMonitoringPending
-      : e.input.status.disabled),
-      (l("#request-input").hidden = !b || E),
-      (l("#open-input-settings").disabled = !b);
+    w.textContent = windowsHost ? e.input.badge.connected : e.input.badge.preview;
+    w.classList.toggle("is-ready", windowsHost);
+    l("#connection-help").hidden = true;
+    l("#input-permission-note").textContent = e.input.status.disabled;
+    l("#request-input").hidden = true;
+    l("#open-input-settings").disabled = true;
     const re = l("#request-accessibility");
-    (re.disabled = !b || s.accessibility),
+    (re.disabled = true),
       (re.textContent = s.accessibility
         ? e.privacy.granted
         : e.privacy.grantAccessibility);
@@ -2224,7 +2068,7 @@ function sa(o, a) {
     vt(), A({ fullscreenTargets: E });
   }),
     o.querySelector("#add-fullscreen-app")?.addEventListener("click", () => {
-      if (R || windowsHost) {
+      if (windowsHost) {
         kt();
         return;
       }
@@ -2248,46 +2092,22 @@ function sa(o, a) {
         .catch(y);
     });
   const se = l("#visible-switch");
-  function V(t) {
-    se.setAttribute("aria-checked", String(t)), (se.disabled = !b);
-  }
-  async function qe() {
-    if (!b) {
-      V(!0);
-      return;
-    }
-    try {
-      V(!(await m.petHidden()));
-    } catch (t) {
-      V(!0), y(t);
-    }
-  }
-  se.addEventListener("click", async () => {
-    if (!b) return;
-    const t = se.getAttribute("aria-checked") !== "true";
-    V(t);
-    try {
-      await m.setPetHidden(!t);
-    } catch (s) {
-      V(!t), y(s);
-    }
-    qe();
-  }),
-    qe();
+  se.setAttribute("aria-checked", "true");
+  se.disabled = true;
   const ne = l("#autostart-switch"),
     me = l("#note-autostart");
   let ie = !1;
   function _(t) {
     ne.setAttribute("aria-checked", String(t.enabled)),
-      (ne.disabled = !supportsStartup || ie),
-      supportsStartup
+      (ne.disabled = !windowsHost || ie),
+      windowsHost
         ? t.requiresApproval
           ? (me.textContent = e.toast.autostartPending)
           : (me.textContent = e.privacy.launchAtLogin[1])
         : (me.textContent = e.toast.autostartUnsupported);
   }
   async function wt() {
-    if (!supportsStartup) {
+    if (!windowsHost) {
       _({ enabled: !1, requiresApproval: !1 });
       return;
     }
@@ -2298,7 +2118,7 @@ function sa(o, a) {
     }
   }
   ne.addEventListener("click", async () => {
-    if (!supportsStartup || ie) return;
+    if (!windowsHost || ie) return;
     const t = ne.getAttribute("aria-checked") !== "true";
     (ie = !0), _({ enabled: !t, requiresApproval: !1 });
     try {
@@ -2319,8 +2139,6 @@ function sa(o, a) {
     }
   }),
     wt();
-  let v = { kind: "idle" },
-    oe = null;
   function x(t) {
     return t.replace(
       /[&<>"']/g,
@@ -2334,136 +2152,9 @@ function sa(o, a) {
         })[s],
     );
   }
-  function $t(t) {
-    return t
-      ? t >= 1024 * 1024
-        ? `${(t / 1024 / 1024).toFixed(1)} MB`
-        : `${Math.round(t / 1024)} KB`
-      : "";
-  }
-  function Ie() {
-    return `<p class="update-links">${e.about.webDownload}
-      <button type="button" class="link-button" data-link="${Xe}/releases">${e.about.gitee}</button>
-      <button type="button" class="link-button" data-link="${Je}/releases">${e.about.github}</button></p>`;
-  }
-  function q() {
-    const t = l("#update-body"),
-      s = v;
-    s.kind === "idle"
-      ? (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${e.about.currentVersion} ${x(z)}</span>
-        <p>${b ? e.about.checkNote : e.about.checkDisabled}</p></div>
-        <button class="secondary-button" type="button" data-update="check" ${b ? "" : "disabled"}>${e.about.check}</button>
-      </div>`)
-      : s.kind === "checking"
-        ? (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${e.about.checking}</span><p>${e.about.checkingNote}</p></div>
-        <button class="secondary-button" type="button" disabled>${e.about.checkingButton}</button>
-      </div>`)
-        : s.kind === "current"
-          ? (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${e.about.currentVersion} ${x(s.version)}</span><p>${e.about.upToDate}</p></div>
-        <button class="secondary-button" type="button" data-update="check">${e.about.checkAgain}</button>
-      </div>`)
-          : s.kind === "available"
-            ? (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${I(e.about.available, { version: x(s.version) })}${s.size ? ` (${$t(s.size)})` : ""}</span>
-        ${s.notes ? `<p class="update-notes">${x(s.notes)}</p>` : ""}</div>
-        <button class="primary-button" type="button" data-update="download">${e.about.download}</button>
-      </div>${Ie()}`)
-            : s.kind === "downloading"
-              ? (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${I(e.about.downloading, { version: x(s.version), percent: s.percent })}</span>
-        <div class="update-progress" role="progressbar" aria-valuenow="${s.percent}" aria-valuemin="0" aria-valuemax="100">
-          <span style="width:${s.percent}%"></span></div></div>
-        <button class="secondary-button" type="button" data-update="cancel">${e.about.cancel}</button>
-      </div>`)
-              : s.kind === "done"
-                ? (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${I(e.about.downloaded, { version: x(s.version) })}</span>
-        <p>${s.zipped ? e.about.installZipNote : e.about.installNote}</p>
-        ${R || s.zipped ? "" : `<p>${e.about.gatekeeperNote}</p>`}</div>
-        <button class="secondary-button" type="button" data-update="reveal">${e.about.reveal}</button>
-      </div>`)
-                : (t.innerHTML = `<div class="update-row">
-        <div><span class="pref-label">${e.about.failed}</span><p>${x(s.message)}</p></div>
-        <button class="secondary-button" type="button" data-update="check">${e.about.retry}</button>
-      </div>${Ie()}`);
-  }
-  async function St() {
-    (v = { kind: "checking" }), q();
-    try {
-      const t = await m.checkUpdate();
-      t.available && t.version && t.file
-        ? ((oe = { file: t.file }),
-          (v = {
-            kind: "available",
-            version: t.version,
-            notes: t.notes,
-            size: t.size,
-            file: t.file,
-          }))
-        : t.available && t.version
-          ? (v = { kind: "failed", message: `v${t.version}` })
-          : (v = { kind: "current", version: t.current });
-    } catch (t) {
-      v = {
-        kind: "failed",
-        message: typeof t == "string" ? Te(t) : e.toast.updateOffline,
-      };
-    }
-    q();
-  }
-  async function Mt() {
-    if (!oe) return;
-    const t = v.kind === "available" ? v.version : "";
-    (v = { kind: "downloading", version: t, percent: 0 }), q();
-    try {
-      const s = await m.downloadUpdate(oe.file);
-      v = {
-        kind: "done",
-        version: t,
-        path: s,
-        zipped: oe?.file.toLowerCase().endsWith(".zip") ?? !1,
-      };
-    } catch (s) {
-      v = {
-        kind: "failed",
-        message: typeof s == "string" ? Te(s) : e.toast.updateFailed,
-      };
-    }
-    q();
-  }
-  l("#update-body").addEventListener("click", (t) => {
-    const s = t.target,
-      c = s.closest("[data-link]");
-    if (c) {
-      m.openLink(c.dataset.link).catch(y);
-      return;
-    }
-    const u = s.closest("[data-update]")?.dataset.update;
-    u === "check"
-      ? St()
-      : u === "download"
-        ? Mt()
-        : u === "cancel"
-          ? m.cancelUpdate()
-          : u === "reveal" &&
-            v.kind === "done" &&
-            m.revealDownload(v.path).catch(y);
-  }),
-    m.onUpdateProgress(({ downloaded: t, total: s }) => {
-      if (v.kind !== "downloading") return;
-      const c = s > 0 ? Math.min(100, Math.round((t / s) * 100)) : 0;
-      c !== v.percent && ((v = { ...v, percent: c }), q());
-    }),
-    C.querySelectorAll("[data-link]").forEach((t) => {
-      t.closest("#update-body") ||
-        t.addEventListener("click", () => {
-          m.openLink(t.dataset.link).catch(y);
-        });
-    }),
-    q();
+  C.querySelectorAll("[data-link]").forEach((button) => {
+    button.addEventListener("click", () => m.openLink(button.dataset.link).catch(y));
+  });
   function We() {
     k.dispose(), a();
   }
@@ -2471,7 +2162,7 @@ function sa(o, a) {
     o.addEventListener("keydown", (t) => {
       if (
         (t.key === "Escape" && (t.preventDefault(), We()),
-        t.key === "Tab" && !b)
+        t.key === "Tab")
       ) {
         const s = [
             ...C.querySelectorAll(
@@ -2547,7 +2238,7 @@ function sa(o, a) {
         .catch(y);
     }),
     l("#quit").addEventListener("click", () => {
-      b ? m.quit().catch(y) : N(e.toast.previewQuit);
+      N(e.toast.previewQuit);
     }),
     { setSettings: ae, setStatus: bt, report: y }
   );
@@ -2561,7 +2252,6 @@ const pa = Object.freeze(
 );
 export {
   ia as C,
-  b as I,
   Pt as K,
   Bt as N,
   $ as a,
@@ -2580,7 +2270,6 @@ export {
   da as n,
   Te as o,
   sa as p,
-  R as q,
   Q as r,
   je as s,
   pa as t,

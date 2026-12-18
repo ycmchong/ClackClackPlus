@@ -1,6 +1,6 @@
 {
   "productName": "Clack Clack Personal",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "identifier": "com.clackclack.personal",
   "build": {
     "frontendDist": "ui"
@@ -14,7 +14,7 @@
   "bundle": {
     "active": false,
     "icon": [
-      "../desktop/Pet.ico"
+      "icons/Pet.ico"
     ]
   }
 }

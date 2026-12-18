@@ -586,51 +586,6 @@ canvas {
   color: var(--pref-muted);
   font-size: 13.5px;
 }
-.update-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 17px;
-  padding: 15px 0;
-  min-height: 58px;
-}
-.update-row > div {
-  min-width: 0;
-}
-.update-row p {
-  margin: 3px 0 0;
-  color: var(--pref-muted);
-  font-size: 13.5px;
-  line-height: 1.55;
-}
-.update-notes {
-  white-space: pre-line;
-}
-.update-progress {
-  margin-top: 9px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--pref-line);
-  overflow: hidden;
-}
-.update-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--pref-strong);
-  transition: width 0.2s ease;
-}
-.update-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  align-items: center;
-  margin: 0;
-  padding: 10px 0 14px;
-  border-top: 1px solid var(--pref-line);
-  color: var(--pref-muted);
-  font-size: 13px;
-}
 .link-button {
   border: 0;
   background: none;

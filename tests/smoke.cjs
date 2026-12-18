@@ -163,6 +163,9 @@ const { chromium } = require("playwright"),
         await page.locator("[data-page="+id+"]").evaluate(button=>button.click());
         assert.equal(await page.locator("#page-"+id).isVisible(),true);
       }
+      const {version} = require("../native/tauri.conf.json");
+      assert.ok((await page.locator("#page-about .about-brand span").textContent()).endsWith(version));
+      assert.equal(await page.locator("#update-card").count(),0);
       assert.equal(await page.locator(".preview-settings img").count(),0);
       assert.deepEqual(errors, []);
       await page.close();

@@ -1,10 +1,10 @@
-# ClackClackPlus · V7.0.1
+# ClackClackPlus · V7.0.2
 
 基于 Clack Clack 0.2.44 安装包前端整理的个人桌宠。提供 13 个品种、单猫和双猫模式、键鼠动画、空闲互动和 Party Time。原作及素材归原作者所有，本仓库用于个人本地维护。前端来自格式化的编译产物，部分变量仍是短名。
 
 ## 运行
 
-- Windows 10 2004 或更高版本、Windows 11 x64，使用 Rust + Tauri 2，需要 WebView2 Runtime，无需 .NET。双击 `dist/ClackClack-Personal-v7.0.1.exe`。程序未签名。旧版和新版共用单实例锁，切换版本前先从托盘退出。
+- Windows 10 2004 或更高版本、Windows 11 x64，使用 Rust + Tauri 2，需要 WebView2 Runtime，无需 .NET。双击 `dist/ClackClack-Personal-v7.0.2.exe`。程序未签名。旧版和新版共用单实例锁，切换版本前先从托盘退出。
 - 浏览器可直接打开 `Clack-Clack.html`。网页只响应页内输入，Party Time 使用 120 BPM 模拟节拍。桌面版分析系统播放声音，视频和人声也可能触发动作。不会使用麦克风或保存音频。
 - 左键拖动，右键或托盘菜单切换模式、换猫或进入设置。双猫默认由黑德文负责键盘、美短负责鼠标，可分别换班或交换分工。空闲约 25 到 28 秒后会趴睡。通用设置可以关闭双猫互动、减少动态效果或启用全屏隐藏。
 - 键名飘字默认开启，输入密码或共享屏幕前请开启隐私模式，或在键鼠同步页关闭飘字。隐私模式显示随机符号，仍可看到操作节奏。开启完全穿透后可从托盘恢复。
@@ -45,22 +45,20 @@ node tests/gaze-smoke.cjs artifacts/gaze.png
 node tests/tail-smoke.cjs artifacts/tails.png
 ```
 
-性能测试统计模拟输入到前端开始绘制的时间，不包括操作系统、WebView 通信和显示器延迟。可选的 `tests/compare-original.cjs` 需要自行提供原版网页及资源到 `original/`，日常构建无需这些文件。
+性能测试统计模拟输入到前端开始绘制的时间，不包括操作系统、WebView 通信和显示器延迟。
 
 桌面测试使用独立的 ClackClackPersonalTestV7 配置，模拟启动项写入，报告在 artifacts/v7tests/。通信测试统计 JS → Rust → WebView2 的模拟事件往返耗时，无法代表真实键鼠端到端延迟。发布前再手动检查跨屏拖动、全屏隐藏、托盘、音频输出设备切换和游戏中键鼠跟随。
 
 ## 版本维护
 
-版本号同步更新 native/Cargo.toml、native/tauri.conf.json 和 Cargo.lock。V7 沿用 V6 的 placement-v5.json，前端偏好单独保存在 WebView7 中。桌面程序不需要 .NET。旧宿主保留用于迁移和回溯。
-
-从 V6 升级时，若开发机保留 V6 的 WebView2 NuGet 缓存，可在关闭桌宠后用 Windows PowerShell 运行 powershell.exe -NoProfile -STA -File native/export-v6.ps1。工具只导出桌宠本地偏好，V7 下次启动时补齐尚未设置的项目，导入后移除临时 JSON。仅复制 EXE 到另一台电脑时使用该电脑的设置。
+版本号同步更新 native/Cargo.toml、native/tauri.conf.json 和 Cargo.lock。窗口位置存储在 placement-v5.json，前端偏好存储在 WebView7。
 
 ## 目录
 
 - `src/`、`assets/`、`template.html` 和 `build.cjs` 生成离线页面。
 - `native/` 是 V7 桌面端。src/main.rs 负责窗口、消息和托盘，input.rs 处理 Raw Input，audio.rs 处理 WASAPI，win.rs 管理全屏、位置与启动项，menu.rs 绘制原生菜单。prepare.cjs 嵌入离线前端及共享消息逻辑。
-- `desktop/` 中的 desktop.js 和 Pet.ico 仍由 V7 复用，C# 文件仅用于回看旧版。图标源文件为 `desktop/icon.svg`，执行 `node build-icon.cjs` 生成 `desktop/Pet.ico`。
-- `tests/` 存放浏览器测试、性能工具和启动项迁移测试。生成的页面、EXE、缓存、截图与旧版对比材料不纳入 Git。
+- `native/bridge.js` 和 `native/desktop.js` 连接 WebView2 与桌宠前端。图标在 `native/icons/`，执行 `node build-icon.cjs` 重新生成 ICO。
+- `tests/` 存放浏览器测试、性能工具和启动项迁移测试。生成的页面、EXE、缓存与截图不纳入 Git。
 
 
 ## 添加新品种

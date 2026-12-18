@@ -1246,20 +1246,6 @@ function Pr(t, o, e, n) {
   n.ragdoll && he(t, i, o, e, n);
   return i;
 }
-function kr(t, o) {
-  const e = t.rightEdge - t.leftEdge;
-  return e > 0
-    ? [
-        {
-          kind: "rect",
-          x: t.leftEdge,
-          y: 76,
-          width: e,
-          height: 266,
-        },
-      ]
-    : [];
-}
 function Lr(t, o, e) {
   return {
     x: t.x + (o.x - t.x) * e,
@@ -1299,4 +1285,4 @@ function armPose(t, o) {
     fold: s * (1 - i),
   };
 }
-export { kr, armPose, handoverTimes, Handover, drawWalkingCat, blendSeatedPose };
+export { armPose, handoverTimes, Handover, drawWalkingCat, blendSeatedPose };

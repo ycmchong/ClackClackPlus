@@ -16,11 +16,6 @@ import {
   h as ho,
   i as Ds,
 } from "./settings-panel.js";
-const __vite__mapDeps = (
-  i,
-  m = __vite__mapDeps,
-  d = m.f || (m.f = ["assets/event.js", "assets/event-BqLoqWtC.css"]),
-) => i.map((i) => d[i]);
 const j = {
   cx: 231,
   y0: 334,
@@ -69,25 +64,6 @@ function zo(t, o) {
     a = Math.min(255, Math.max(0, Math.round((e & 255) * o)));
   return `rgb(${n},${s},${a})`;
 }
-const ea = Array.from(
-  {
-    length: 6,
-  },
-  (t, o) => {
-    const e = o / 6,
-      n = (o + 1) / 6,
-      s = [0, j.h].flatMap((r) => gt(-1, e, 1, n, r)),
-      a = Math.min(...s.map((r) => r.x)),
-      i = Math.min(...s.map((r) => r.y));
-    return {
-      x: a,
-      y: i,
-      width: Math.max(...s.map((r) => r.x)) - a,
-      height: Math.max(...s.map((r) => r.y)) - i,
-      kind: "rect",
-    };
-  },
-);
 function et(t, o, e, n, s, a, i, r, l, h = false) {
   const d = gt(o, e, n, s, a + i),
     c = zo(r, 0.58);
@@ -837,13 +813,6 @@ function Un(t, o, e = false) {
       }
     : n;
 }
-function aa(t, o) {
-  const e = o * Dt;
-  return {
-    x: (t.x - W.anchorX) * e + W.anchorX,
-    y: (t.y - W.anchorY) * e + W.anchorY,
-  };
-}
 function fo(t, o, e, n, s = false) {
   if (n) {
     t.x = o.x;
@@ -906,36 +875,6 @@ function ha(t, o) {
 function Kn(t, o) {
   return Ys(headOffset(o), o.trunk, o.tail, o.tailTip, xn(o)).some((e) => ha(t, e));
 }
-const da = Array.from(
-    {
-      length: 6,
-    },
-    (t, o) => {
-      const e = ht.height / 6,
-        n = ht.y + o * e,
-        s = [0, gn].flatMap((r) => xe(ht.x, n, ht.width, e, r)),
-        a = Math.min(...s.map((r) => r.x)),
-        i = Math.min(...s.map((r) => r.y));
-      return {
-        x: a,
-        y: i,
-        width: Math.max(...s.map((r) => r.x)) - a,
-        height: Math.max(...s.map((r) => r.y)) - i,
-        kind: "rect",
-      };
-    },
-  ),
-  fa = xn({
-    headYaw: 0,
-    headPitch: 0,
-    turn: 0,
-    headLean: {
-      x: 0,
-    },
-    breath: 0,
-    earLeft: 0,
-    earRight: 0,
-  });
 function Ys(t, o, e, n, s) {
   return [
     {
@@ -971,51 +910,6 @@ function Ys(t, o, e, n, s) {
       kind: "ellipse",
     },
   ];
-}
-function ua(
-  t,
-  o = Ko,
-  e = 0,
-  n = 0,
-  s = {
-    x: 0,
-    y: 0,
-  },
-  a = {
-    x: 0,
-    y: 0,
-  },
-  i = fa,
-  r = Ys(s, a, e, n, i),
-  l = false,
-  h = "desk",
-) {
-  return (
-    h === "dj"
-      ? [...r, ...ea]
-      : [
-          ...r,
-          ...da,
-          {
-            x: o.x - 20,
-            y: o.y - 16,
-            width: 40,
-            height: 41,
-            kind: "ellipse",
-          },
-        ]
-  ).map((c) => {
-    const f = aa(c, t),
-      u = c.width * t * Dt,
-      y = c.height * t * Dt;
-    return {
-      ...c,
-      x: l ? 2 * W.anchorX - f.x - u : f.x,
-      y: f.y,
-      width: u,
-      height: y,
-    };
-  });
 }
 class PoseController {
   constructor(o, e = io()) {
@@ -2605,15 +2499,12 @@ function drawMouse(t, o, e, n = false) {
   t.stroke(r);
 }
 export {
-  __vite__mapDeps,
   $n,
   Uo,
-  xn,
   Dt,
   Gs,
   xt,
   ce,
-  ua,
   Be,
   PoseController,
   DjController,

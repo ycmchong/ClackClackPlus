@@ -1,16 +1,12 @@
 // 场景合成与浏览器入口。SceneRenderer.draw 控制图层顺序。
 import {
-  __vite__mapDeps,
   $n,
-  xn,
   Dt,
   Gs,
-  ua,
   Be,
   PoseController,
   DjController,
   DeskTransition,
-  headRoll,
   headOffset,
   shoulderPosition,
   drawKeyboard,
@@ -25,7 +21,6 @@ import {
   l as _i,
   p as Ao,
   t as wo,
-  _ as qi,
   f as qn,
   s as Ni,
   r as Xi,
@@ -40,17 +35,14 @@ import {
   h as ho,
   i as Ds,
   j as Zi,
-  I as it,
   l as Ui,
   m as pt,
   n as Ki,
   o as Vi,
   p as Ji,
-  q as ji,
   s as ta,
 } from "./settings-panel.js";
 import {
-  kr,
   armPose,
   handoverTimes,
   Handover,
@@ -63,43 +55,11 @@ import { Partner, keyboardX, mouseX, pairScale, centerShift } from "./duo.js";
 import { Life } from "./life.js";
 class SceneRenderer {
   constructor(o) {
-    this.cpuMode = false;
-    this.dirtyRect = null;
     this.canvas = o;
-    this.surfaceCanvas = o;
     const e = o.getContext("2d");
     if (!e) throw new Error("当前系统无法创建 Canvas 2D 画布。");
     this.ctx = e;
     this.resize();
-  }
-  setCpuSurface(o) {
-    if (this.cpuMode !== o) {
-      this.cpuMode = o;
-      if (o) {
-        const e = document.createElement("canvas"),
-          n = e.getContext("2d", {
-            willReadFrequently: true,
-          });
-        if (!n) {
-          this.cpuMode = false;
-          return;
-        }
-        this.surfaceCanvas = e;
-        this.ctx = n;
-        this.canvas.hidden = true;
-      } else {
-        const e = this.canvas.getContext("2d");
-        if (!e) return;
-        this.surfaceCanvas = this.canvas;
-        this.ctx = e;
-        this.canvas.hidden = false;
-      }
-      this.keyboardLayer = void 0;
-      this.resize();
-    }
-  }
-  drawTargetContext() {
-    return this.ctx;
   }
   resize() {
     const o = Math.min(window.devicePixelRatio || 1, 2.5),
@@ -109,76 +69,7 @@ class SceneRenderer {
     this.canvas.height = n;
     this.canvas.style.width = `${W.width}px`;
     this.canvas.style.height = `${W.height}px`;
-    this.surfaceCanvas !== this.canvas &&
-      ((this.surfaceCanvas.width = e), (this.surfaceCanvas.height = n));
     this.keyboardLayer = void 0;
-    this.dirtyRect = null;
-  }
-  readPixels() {
-    const { width: o, height: e } = this.surfaceCanvas;
-    if (o <= 0 || e <= 0) return null;
-    const n = this.dirtyRect ?? {
-        x: 0,
-        y: 0,
-        width: o,
-        height: e,
-      },
-      s = Math.max(0, Math.min(o - 1, n.x)),
-      a = Math.max(0, Math.min(e - 1, n.y)),
-      i = Math.max(1, Math.min(o - s, n.width)),
-      r = Math.max(1, Math.min(e - a, n.height));
-    return {
-      data: this.ctx.getImageData(s, a, i, r).data,
-      canvasWidth: o,
-      canvasHeight: e,
-      x: s,
-      y: a,
-      width: i,
-      height: r,
-    };
-  }
-  updateDirtyRect(o, e, n, s, a) {
-    const i = this.surfaceCanvas.width,
-      r = this.surfaceCanvas.height;
-    if (a) {
-      this.dirtyRect = {
-        x: 0,
-        y: 0,
-        width: i,
-        height: r,
-      };
-      return;
-    }
-    const l = e.workMode === "dj";
-    let h = l ? 16 : 32,
-      d = l ? 446 : 416,
-      c = 38;
-    const f = l ? 458 : 420;
-    n &&
-      ((h = Math.min(h, n.leftEdge - 20)),
-      (d = Math.max(d, n.rightEdge + 20)),
-      (c = Math.min(c, 24)));
-    const u =
-      !n &&
-      !l &&
-      ((o.capsAlpha ?? 0) > 0 ||
-        (e.showKeyBubbles && !o.paused && o.bubbles.length > 0));
-    u && ((h = Math.min(h, 16)), (d = Math.max(d, 432)));
-    const y = Math.max(0.4, Math.min(1.4, e.scale)) * Dt,
-      [p, g] = e.mirrorMode ? [2 * W.anchorX - d, 2 * W.anchorX - h] : [h, d],
-      m = (C) => (C - W.anchorX) * y + W.anchorX,
-      x = (C) => (C - W.anchorY) * y + W.anchorY,
-      v = Math.ceil(8 * s),
-      b = Math.max(0, Math.floor(m(p) * s) - v),
-      w = Math.min(i, Math.ceil(m(g) * s) + v),
-      M = u ? 0 : Math.max(0, Math.floor(x(c) * s) - v),
-      T = Math.min(r, Math.ceil(x(f) * s) + v);
-    this.dirtyRect = {
-      x: b,
-      y: M,
-      width: Math.max(1, w - b),
-      height: Math.max(1, T - M),
-    };
   }
   drawBase(pose,coat,green){
     const ctx=this.ctx;
@@ -232,10 +123,9 @@ class SceneRenderer {
   }
   draw(pose, settings, layout, handover = null, dj = null, transition = null, second = null) {
     const ctx = this.ctx,
-      scale = this.surfaceCanvas.width / W.width,
+      scale = this.canvas.width / W.width,
       greenScreen = settings.streamBackground === "green",
       isDj = settings.workMode === "dj" && dj !== null;
-    if(Se) this.updateDirtyRect(pose, settings, handover, scale, greenScreen || transition !== null);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     greenScreen
       ? ((ctx.fillStyle = Zo.green), ctx.fillRect(0, 0, W.width, W.height))
@@ -440,14 +330,6 @@ class SceneRenderer {
       this.drawSleep(pose,settings);
     ctx.restore();
   }
-  markFullDirty() {
-    this.dirtyRect = {
-      x: 0,
-      y: 0,
-      width: this.surfaceCanvas.width,
-      height: this.surfaceCanvas.height,
-    };
-  }
   mouse(pose,now,green){
     // Draw moving or pressed mice directly. Reuse one small bitmap only after
     // the mouse settles, at native resolution and the exact subpixel offset.
@@ -505,8 +387,7 @@ class SceneRenderer {
       i.lang !== d ||
       i.labels !== e.showKeyLabels ||
       i.numpad !== c ||
-      i.mirror !== r ||
-      i.cpu !== this.cpuMode
+      i.mirror !== r
     ) {
       const f = a.getTransform(),
         u = ht.y + ht.height,
@@ -522,14 +403,7 @@ class SceneRenderer {
         T = document.createElement("canvas");
       T.width = Math.ceil(Math.max(v, b)) - w + 1;
       T.height = Math.ceil(m.y * f.d + f.f) - M + 1;
-      const C = T.getContext(
-        "2d",
-        this.cpuMode
-          ? {
-              willReadFrequently: true,
-            }
-          : void 0,
-      );
+      const C = T.getContext("2d");
       if (!C) {
         drawKeyboard(a, o, e, n);
         return;
@@ -549,7 +423,6 @@ class SceneRenderer {
         platform: h,
         lang: d,
         mirror: r,
-        cpu: this.cpuMode,
       };
     }
     if(i.lights!==lights || i.background!==e.streamBackground){
@@ -735,7 +608,7 @@ class Ar {
     this.context && this.context.close();
   }
 }
-document.body.classList.toggle("preview", !it);
+document.body.classList.add("preview");
 const wi = document.querySelector("#app");
 wi.style.setProperty("--stage-width", W.width + "px");
 const _t = wo();
@@ -746,7 +619,7 @@ wi.innerHTML = `
       <canvas id="pet" role="img" aria-label="${Ao}"></canvas>
       <div class="preview-tag"><span></span>${_t.status.preview}</div>
       <div class="pet-controls">
-        <span class="status-pill" id="status" hidden><span class="status-dot"></span><span id="status-text"></span><button id="dismiss-notice" type="button" class="icon-button" hidden>×</button></span>
+        <span class="status-pill" id="status" hidden><span class="status-dot"></span><span id="status-text"></span></span>
       </div>
       <div class="toast" id="toast" role="status" hidden></div>
     </section>
@@ -769,50 +642,16 @@ let partner = null;
 const life=new Life();
 let rendered, companion;
 let Wt = null,
-  Rs = 0,
   bt = null,
   ue,
   qt,
   Es,
   Qs = "",
   be = performance.now(),
-  un = be,
-  cn = "",
-  Si = [],
-  je = null,
-  $o = false,
-  Ti = [];
-const Nt = (t) => Math.round(t / 3) * 3;
-function Ci(t) {
-  const o = headOffset(t);
-  return [
-    Math.round(t.mouse.x),
-    Math.round(t.mouse.y),
-    Nt(t.tail),
-    Nt(t.tailTip),
-    Nt(o.x),
-    Nt(o.y),
-    Nt(t.trunk.x),
-    Nt(t.trunk.y),
-    Math.round(t.headYaw * 16),
-    Math.round(t.headPitch * 20),
-    Math.round(headRoll(t) * 45),
-    Nt(t.earLeft),
-    Nt(t.earRight),
-    Math.round(t.breath),
-  ];
-}
-let $e = false,
-  so = false,
-  pn = "",
-  qe = true,
-  yn = true,
-  Se = false,
-  Oo = false,
-  to = null,
-  Pi = false;
+  un = be;
+let $e = false, Pi = false;
 let suspended = false;
-const Gt = () => !suspended && (it ? qe && yn : !document.hidden);
+const Gt = () => !suspended && !document.hidden;
 window.addEventListener("pet-suspend", ({detail}) => {
   if(suspended===detail)return;
   suspended=detail;
@@ -847,11 +686,10 @@ function En(t) {
 function vo(t) {
   const o = D.workMode === "dj",
     e = t.workMode === "dj";
-  o !== e && (st.resetInput(), e || Ht.reset(), (cn = ""));
+  o !== e && (st.resetInput(), e || Ht.reset());
   if (e && t.paused) Ht.reset();
   life.configure(D,t);
   Xe.configure(D, t);
-  t.clickThrough && Co();
   D = {
     ...t,
   };
@@ -879,9 +717,8 @@ function vo(t) {
   document.body.classList.toggle("is-private", D.privacyMode);
   document.body.classList.toggle("is-paused", D.paused);
   document.documentElement.style.background =
-    !Se && D.streamBackground === "green" ? Zo.green : Zo.transparent;
+    D.streamBackground === "green" ? Zo.green : Zo.transparent;
   He();
-  Ze();
   Ce();
 }
 function Qn() {
@@ -908,104 +745,18 @@ async function zr(t) {
     vo(D);
   }
 }
-let Qe = false,
-  Ne = false;
-const ve = Lt("#dismiss-notice");
-ve.addEventListener("click", () => {
-  Qe = true;
-  Ne = false;
-  He();
-});
 function He() {
-  const t = bt?.permissions,
-    o = wo().status;
-  let e = o.preview;
-  if (it) {
-    e = "";
-    if (Ne && !Qe) e = o.connectFailed;
-    else if (D.workMode === "dj")
-      !Qe && Ht.audioStatus() === "permission_required"
-        ? (e = o.djAudioPermission)
-        : !Qe && Ht.audioStatus() === "unsupported" && (e = o.djAudioUnsupported);
-    else if (!Qe && t && !t.listenerRunning) {
-      let n = o.guideSettings;
-      t.supported ? t.inputMonitoring && (n = o.guideReopen) : (n = o.guideUnsupported);
-      e = `${o.disconnected}
-${n}`;
-    }
-  } else
+    const o = wo().status;
+    let e = o.preview;
     D.privacyMode
       ? (e = bt?.typingActive ? o.privacyTyping : o.privacyIdle)
       : D.paused && (e = o.paused);
-  ve.hidden = !it || !e;
-  ve.setAttribute("aria-label", o.dismissNotice);
-  ve.title = o.dismissNotice;
-  e !== Qs && ((Qs = e), (Lt("#status-text").textContent = e), (Lt("#status").hidden = !e), Ze());
-  Lt("#status").classList.toggle("needs-permission", it && !!e);
-  Lt("#status").classList.toggle("private-status", !it && D.privacyMode);
-}
-async function Ze() {
-  const t = [],
-    o = Lt(".pet-stage").getBoundingClientRect();
-  if (!ve.hidden) {
-    const e = ve.getBoundingClientRect();
-    e.width >= 1 &&
-      e.height >= 1 &&
-      t.push({
-        kind: "control",
-        x: e.left - o.left,
-        y: e.top - o.top,
-        width: e.width,
-        height: e.height,
-      });
-  }
-  Si = t;
-  await ki();
-}
-async function ki(t = Ci(st.pose)) {
-  Ti = t;
-  const [o, e, n, s, a, i, r, l] = t,
-    h = xn(st.pose),
-    d = Wt ? kr(Wt, st.pose) : void 0;
-  je = [
-    ...ua(
-      D.scale,
-      {
-        x: o,
-        y: e,
-      },
-      n,
-      s,
-      {
-        x: a,
-        y: i,
-      },
-      {
-        x: r,
-        y: l,
-      },
-      h,
-      d,
-      D.mirrorMode,
-      D.workMode,
-    ),
-    ...Si,
-  ];
-  if (!$o) {
-    $o = true;
-    try {
-      for (; je; ) {
-        const c = je;
-        je = null;
-        const f = JSON.stringify(c);
-        f !== cn && (await pt.hitRegions(c), (cn = f));
-      }
-    } catch (c) {
-      Oe(c);
-    } finally {
-      $o = false;
+    if (e !== Qs) {
+      Qs = e;
+      Lt("#status-text").textContent = e;
+      Lt("#status").hidden = !e;
     }
-  }
+    Lt("#status").classList.toggle("private-status", D.privacyMode);
 }
 function Li() {
   qt ||
@@ -1024,11 +775,10 @@ function Li() {
 function Bs(t) {
   const o = bt,
     e = Gt();
-  Ne && (Ne = false);
   bt = t;
   if(e && !D.paused && D.workMode==="desk") life.receive(t,o,!!partner);
-  D.workMode !== "dj" && (Xe.receive(t, D, it ? qe : e), e && (partner ? partner.receive(t,st) : st.receive(t)));
-  if (!o || t.paused!==o.paused || t.privacy!==o.privacy || t.typingActive!==o.typingActive || it) He();
+  D.workMode !== "dj" && (Xe.receive(t, D, e), e && (partner ? partner.receive(t,st) : st.receive(t)));
+  if (!o || t.paused!==o.paused || t.privacy!==o.privacy || t.typingActive!==o.typingActive) He();
   ue?.setStatus(t);
   D.workMode !== "dj" &&
     (!o ||
@@ -1048,46 +798,6 @@ function Bs(t) {
       t.pulses.at(-1)?.id!==o.pulses.at(-1)?.id ||
       t.maskedBubbles?.at(-1)?.id!==o.maskedBubbles?.at(-1)?.id));
 }
-async function Ri() {
-  if (!it) return;
-  const t = () =>
-    Math.abs(window.innerWidth - W.width) <= 3 && Math.abs(window.innerHeight - W.height) <= 3;
-  if (t()) {
-    so = false;
-    return;
-  }
-  for (let o = 0; o < 2 && !t(); o++)
-    try {
-      pn = await pt.resetWindowBounds(
-        Math.round(W.width * devicePixelRatio),
-        Math.round(W.height * devicePixelRatio),
-      );
-      await new Promise((e) => setTimeout(e, 300));
-    } catch (e) {
-      console.warn("窗口尺寸校准失败", e);
-    }
-  t()
-    ? (so = false)
-    : ((so = true),
-      console.warn(
-        "视口与场景不一致",
-        window.innerWidth,
-        window.innerHeight,
-        window.devicePixelRatio,
-      ));
-}
-function Wr() {
-  const t = we.drawTargetContext();
-  t.save();
-  t.setTransform(1, 0, 0, 1, 0, 0);
-  t.fillStyle = "#b3261e";
-  t.font = `600 ${Math.round(13 * devicePixelRatio)}px sans-serif`;
-  const o = `视口 ${window.innerWidth}×${window.innerHeight} @${devicePixelRatio.toFixed(2)}x${pn ? ` · ${pn}` : ""}`;
-  t.fillText(o, 8 * devicePixelRatio, 18 * devicePixelRatio);
-  t.restore();
-  we.markFullDirty();
-}
-let Ho = 0;
 function Dr(t) {
   const o = Math.min(0.08, (t - un) / 1e3),
     e = st.update(o, Date.now()),
@@ -1114,40 +824,6 @@ function Dr(t) {
   we.draw(rendered,D,now,Wt,a,s,companion);
   un = t;
   be = t;
-  it && (Ho === 0 || t - Ho >= 5e3) && ((Ho = t), pt.rendererHeartbeat().catch(() => {}));
-  so && Wr();
-  Se && Ir();
-  if (!it) return; // Native Tauri hit regions are unused by the browser and WPF.
-  const r = Ci(e);
-  (Wt ? t - Rs >= 33 : i || r.some((l, h) => l !== Ti[h])) && ((Rs = t), ki(r));
-}
-function Ir() {
-  const t = we.readPixels();
-  t &&
-    ((to = t),
-    !Oo &&
-      ((Oo = true),
-      (async () => {
-        try {
-          for (; to && !$e && Gt(); ) {
-            const o = to;
-            to = null;
-            await pt.presentWin7Frame(
-              o.data,
-              o.canvasWidth,
-              o.canvasHeight,
-              o.x,
-              o.y,
-              o.width,
-              o.height,
-            );
-          }
-        } catch (o) {
-          console.warn("原生表面刷新失败", o);
-        } finally {
-          Oo = false;
-        }
-      })()));
 }
 // Keep one outstanding frame request. Input wakes an idle or sleeping cat
 // without waiting for the background timer, even while the window is unfocused.
@@ -1160,57 +836,23 @@ function scheduleActive() {
   // WebView can delay animation callbacks when its host loses focus.
   mo = setTimeout(() => Ie(performance.now()), 27);
 }
-let zs = 0,
-  Jt,
-  mo,
-  ee;
-if (it && typeof Worker < "u")
-  try {
-    ee = new Worker(new URL("/assets/frame-clock.worker.js", import.meta.url), {
-      type: "module",
-    });
-    ee.onmessage = () => Ie(performance.now());
-  } catch {
-    ee = void 0;
-  }
+let zs = 0, Jt, mo;
 function An() {
   Jt !== void 0 && cancelAnimationFrame(Jt);
   window.clearTimeout(mo);
-  ee?.postMessage(-1);
   Jt = mo = void 0;
-}
-function Ei(t, o) {
-  window.clearTimeout(mo);
-  if (ee) {
-    ee.postMessage(t);
-    o && !Se && Jt === void 0 && (Jt = requestAnimationFrame(Ie));
-    return;
-  }
-  o && !Se && Jt === void 0 && (Jt = requestAnimationFrame(Ie));
-  mo = window.setTimeout(() => Ie(performance.now()), t);
-}
-function Qi(t) {
-  Ei(t, true);
 }
 function Ce(discrete=false) {
   if (!Pi || $e || !Gt()) return;
   const t = performance.now() - be;
-  if (!it) {
-    wakeUntil = performance.now() + 220;
-    if ((discrete && t >= 5) || (t >= xo - 1 && Jt === undefined)) Ie(performance.now(),discrete);
-    else scheduleActive();
-    return;
-  }
-  if (t >= xo - 1) {
-    Ie(performance.now());
-    return;
-  }
-  Qi(Math.max(4, Math.ceil(xo - t)));
+  wakeUntil = performance.now() + 220;
+  if ((discrete && t >= 5) || (t >= xo - 1 && Jt === undefined)) Ie(performance.now(),discrete);
+  else scheduleActive();
 }
 function Ie(t,urgent=false) {
   An();
   if (!($e || !Gt())) {
-    if (t - be >= (it ? xo - 1 : 7.5) || urgent)
+    if (t - be >= 7.5 || urgent)
       try {
         Dr(t);
         zs = 0;
@@ -1219,75 +861,38 @@ function Ie(t,urgent=false) {
           (console.error("绘制失败", o), pt.diagNote(`render ${o?.message ?? o}`).catch(() => {}));
         be = t;
       }
-    if (!it) {
-      if (D.paused && !Me.playing && !_e.playing && be===t) return;
-      const buddy=partner?.controller.pose;
-      const idleFor = Date.now() - Math.max(st.lastAction,partner?.controller.lastAction ?? 0);
-      const decorOnly = !Me.playing && !_e.playing && idleFor > 1200 && D.workMode === 'desk' &&
-        !st.pose.active && !buddy?.active && !buddy?.bubbles.length && !st.pose.bubbles.length && t >= wakeUntil;
-      if((rendered?.walk || companion?.walk) && !D.paused){
-        scheduleActive();
-      } else if(life.moving && t>=wakeUntil && !st.pose.active && !buddy?.active){
-        mo=setTimeout(()=>Ie(performance.now()),30);
-      } else if (decorOnly) {
-        // Keep idle ear twitches and blinks from doubling the pair's redraw rate.
-        const delay = rendered.sleeping && (!buddy || companion?.sleeping) ? (D.reducedMotion ? 200 : 100) : buddy?.smoothFrame || st.pose.smoothFrame ? 42 : 90;
-        mo = setTimeout(() => Ie(performance.now()), delay);
-      } else if (buddy?.smoothFrame || buddy?.bubbles.length || st.pose.smoothFrame || st.pose.active || Me.playing || _e.playing ||
-          st.pose.bubbles.length || t < wakeUntil || (D.workMode==="dj" && Ht.isPlaying())) {
-        scheduleActive();
-      } else {
-        mo=setTimeout(() => Ie(performance.now()),st.pose.sleeping && (!buddy || buddy.sleeping) ? 125 : idleFor > 1500 ? 75 : 52);
-      }
-      return;
+    if (D.paused && !Me.playing && !_e.playing && be===t) return;
+    const buddy=partner?.controller.pose;
+    const idleFor = Date.now() - Math.max(st.lastAction,partner?.controller.lastAction ?? 0);
+    const decorOnly = !Me.playing && !_e.playing && idleFor > 1200 && D.workMode === 'desk' &&
+      !st.pose.active && !buddy?.active && !buddy?.bubbles.length && !st.pose.bubbles.length && t >= wakeUntil;
+    if((rendered?.walk || companion?.walk) && !D.paused){
+      scheduleActive();
+    } else if(life.moving && t>=wakeUntil && !st.pose.active && !buddy?.active){
+      mo=setTimeout(()=>Ie(performance.now()),30);
+    } else if (decorOnly) {
+      // Keep idle ear twitches and blinks from doubling the pair's redraw rate.
+      const delay = rendered.sleeping && (!buddy || companion?.sleeping) ? (D.reducedMotion ? 200 : 100) : buddy?.smoothFrame || st.pose.smoothFrame ? 42 : 90;
+      mo = setTimeout(() => Ie(performance.now()), delay);
+    } else if (buddy?.smoothFrame || buddy?.bubbles.length || st.pose.smoothFrame || st.pose.active || Me.playing || _e.playing ||
+        st.pose.bubbles.length || t < wakeUntil || (D.workMode==="dj" && Ht.isPlaying())) {
+      scheduleActive();
+    } else {
+      mo=setTimeout(() => Ie(performance.now()),st.pose.sleeping && (!buddy || buddy.sleeping) ? 125 : idleFor > 1500 ? 75 : 52);
     }
-    if (
-      ((st.pose.active || st.pose.smoothFrame || (D.workMode === "dj" && Ht.isPlaying())) &&
-        !D.paused) ||
-      Me.playing ||
-      _e.playing ||
-      st.pose.bubbles.length
-    ) {
-      const o = performance.now() - be;
-      Qi(Math.max(4, Math.ceil(xo - o)));
-    } else Ei(33, false);
   }
 }
 function Ai() {
   An();
-  Co();
   st.resetInput();
   partner?.controller.resetInput();
   un = performance.now();
-  Gt() ? Ce() : (bt && (!it || !qe) && Xe.receive(bt, D, false), _e.finish(), Gr());
+  Gt() ? Ce() : (bt && Xe.receive(bt, D, false), _e.finish(), Gr());
 }
 Lt(".pet-stage").addEventListener("contextmenu", (t) => {
   t.preventDefault();
-  it && pt.showPetMenu().catch(Oe);
 });
-let Co = () => {};
-if (it && !navigator.platform.startsWith("Mac")) {
-  let t = null;
-  bo.addEventListener("pointerdown", (o) => {
-    o.button === 0 &&
-      !o.ctrlKey &&
-      (t = {
-        x: o.clientX,
-        y: o.clientY,
-      });
-  });
-  bo.addEventListener("pointermove", (o) => {
-    t && Math.hypot(o.clientX - t.x, o.clientY - t.y) > 5 && ((t = null), pt.drag().catch(Oe));
-  });
-  window.addEventListener("pointerup", () => {
-    t = null;
-  });
-  Co = () => {
-    t = null;
-  };
-}
 window.addEventListener("blur", () => {
-  Co();
   st.resetInput();
   partner?.controller.resetInput();
 });
@@ -1297,15 +902,12 @@ function Gr() {
   Me.select(D.breed, t, false);
   En(t);
   Qn();
-  Ze();
 }
 document.addEventListener("visibilitychange", () => {
-  it || Ai();
+  Ai();
 });
 function Bn() {
   we.resize();
-  Ze().catch(() => {});
-  Ri().catch(() => {});
   Ce();
 }
 window.addEventListener("resize", Bn);
@@ -1324,105 +926,44 @@ function Bi() {
     : typeof t.addListener == "function" && (t.addListener(o), (Ae = () => t.removeListener(o)));
 }
 Bi();
-let zi = null,
-  Wi = null;
-it &&
-  qi(
-    async () => {
-      const { listen: t } = await import("./event.js").then((o) => o.j);
-      return {
-        listen: t,
-      };
-    },
-    __vite__mapDeps([0, 1]),
-  )
-    .then(({ listen: t }) =>
-      Promise.all([
-        t("pet-dpi-changed", () => Bn()),
-        t("dj-audio", (o) => {
-          const e = Ht.audioStatus();
-          Ht.receiveAudio(o.payload);
-          Ht.audioStatus() !== e && He();
-          D.workMode === "dj" && Ce();
-        }),
-      ]),
-    )
-    .then(([t, o]) => {
-      $e ? (t(), o()) : ((zi = t), (Wi = o));
-    })
-    .catch(() => {});
-for (const t of document.querySelectorAll("[data-demo]"))
-  t.addEventListener("click", () => {
-    pt.demo(t.dataset.demo);
-    t.classList.add("playing");
-    setTimeout(() => t.classList.remove("playing"), 1400);
-  });
-it || Lt("#preview-prefs").addEventListener("click", Li);
+Lt("#preview-prefs").addEventListener("click", Li);
 async function Yr() {
   try {
-    let t = false,
-      o = false,
-      e = false;
-    const n = await pt.start(
-      Bs,
-      (a) => {
-        t = true;
-        vo(a);
-      },
-      (a) => {
-        const i = Gt();
-        (a === "hide" || a === "show") && ((o = true), (qe = a === "show"));
-        (a === "exposed" || a === "occluded") && ((e = true), (yn = a === "exposed"));
-        i !== Gt() ? Ai() : a === "hide" && bt && Xe.receive(bt, D, false);
-      },
-    );
-    Se = !!n.win7Layered;
-    n.platform && st.setPlatform(n.platform);
-    we.setCpuSurface(Se);
-    o || (qe = !n.hidden);
-    e || (yn = n.exposed ?? true);
-    t || vo(n.settings);
+    const n = await pt.start(Bs, vo);
+    if (n.platform) st.setPlatform(n.platform);
+    vo(n.settings);
     Bs(n.input);
-    Ze().catch(() => {});
-    Ri().catch(() => {});
-    if (ji && "locks" in navigator && navigator.locks?.request)
-      try {
-        navigator.locks
-          .request("clack-clack-keepalive", () => new Promise(() => {}))
-          .catch(() => {});
-      } catch {}
     const s = new URLSearchParams(location.search).get("demo");
-    !it && s && setTimeout(() => pt.demo(s), 600);
-    it ||
-      Object.assign(window, {
-        __mosslingDebug: {
-          musicPlaying: () => Ht.isPlaying(),
-          desktopInput: (data) => {
-            if (data.action === "resetInput") {st.resetInput(true);partner?.controller.resetInput(true);}
-            pt.desktopInput(data);
-          },
-          demo: (a) => pt.demo(a),
-          openSettings: Li,
-          setSettings: (a) => zr(a),
-          snapshot: () => ({
-            settings: D,
-            input: bt,
-            actions:[rendered?.action,companion?.action],
-            headphones:companion?.headphones!==undefined,
-            pairShift:rendered?.shift??0, light:companion?.headphones??0, accent:companion?.accent??0,
-            partner: partner?.controller.pose ?? null,
-            pose: {
-              ...st.pose,
-              pressed: [...st.pose.pressed],
-              buttons: [...st.pose.buttons],
-              flashes: [...st.pose.flashes],
-            },
-          }),
+    s && setTimeout(() => pt.demo(s), 600);
+    Object.assign(window, {
+      __mosslingDebug: {
+        musicPlaying: () => Ht.isPlaying(),
+        desktopInput: (data) => {
+          if (data.action === "resetInput") {st.resetInput(true);partner?.controller.resetInput(true);}
+          pt.desktopInput(data);
         },
-      });
+        demo: (a) => pt.demo(a),
+        openSettings: Li,
+        setSettings: (a) => zr(a),
+        snapshot: () => ({
+          settings: D,
+          input: bt,
+          actions:[rendered?.action,companion?.action],
+          headphones:companion?.headphones!==undefined,
+          pairShift:rendered?.shift??0, light:companion?.headphones??0, accent:companion?.accent??0,
+          partner: partner?.controller.pose ?? null,
+          pose: {
+            ...st.pose,
+            pressed: [...st.pose.pressed],
+            buttons: [...st.pose.buttons],
+            flashes: [...st.pose.flashes],
+          },
+        }),
+      },
+    });
   } catch (t) {
     Oe(t);
-    bt || ((Ne = true), He());
+    if (!bt) He();
   }
   Pi = true;
   Ce();
@@ -1430,10 +971,7 @@ async function Yr() {
 window.addEventListener("beforeunload", () => {
   $e = true;
   Ae?.();
-  zi?.();
-  Wi?.();
   An();
-  ee?.terminate();
   Xe.dispose();
   Mi.dispose();
   pt.dispose();

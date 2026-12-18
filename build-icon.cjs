@@ -5,7 +5,7 @@ process.chdir(__dirname);
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     const page=await browser.newPage();
-    const svg=fs.readFileSync('desktop/icon.svg','utf8');
+    const svg=fs.readFileSync('native/icons/icon.svg','utf8');
     const sizes=[16,20,24,32,40,48,64,96,128,256];
     const header=Buffer.alloc(6+16*sizes.length), images=[];
     header.writeUInt16LE(1,2);
@@ -31,9 +31,10 @@ process.chdir(__dirname);
       images.push(png);
       offset+=png.length;
     }
-    fs.writeFileSync('desktop/Pet.ico',Buffer.concat([header,...images]));
+    fs.writeFileSync('native/icons/Pet.ico',Buffer.concat([header,...images]));
     const icons=images.slice(0,7).reverse().map(p=>'<img src="data:image/png;base64,'+p.toString('base64')+'">').join('');
     await page.setContent('<!doctype html><style>body{margin:0;width:max-content}div{display:flex;align-items:center;padding:12px;gap:14px}</style><div style="background:#202027">'+icons+'</div><div style="background:#f5f6fa">'+icons+'</div>');
-    await page.locator('body').screenshot({path:'icon-preview.png'});
+    fs.mkdirSync('artifacts',{recursive:true});
+    await page.locator('body').screenshot({path:'artifacts/icon-preview.png'});
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

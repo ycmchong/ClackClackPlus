@@ -1,5 +1,5 @@
 // Only loaded inside the desktop host. Keep the original web preview intact.
-const host = window.chrome.webview;
+const host = window.petHost;
 const style = document.createElement("style");
 style.textContent = `
   html, body.preview {background:transparent!important;overflow:hidden!important}

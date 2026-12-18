@@ -46,7 +46,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await set({workMode:'dj'});await wait(1500);shot(7);
    return {list,img:sheet.toDataURL().split(',')[1]};
  });
- fs.writeFileSync('artifacts/pair67.png',Buffer.from(result.img,'base64'));
+ fs.writeFileSync('artifacts/social.png',Buffer.from(result.img,'base64'));
  console.log(result.list);
  assert.deepEqual(result.list,['nuzzle','groom','tail','poke','highFive','peek','yawn']);
  await p.reload();await p.waitForFunction(()=>window.__mosslingDebug);

@@ -4,6 +4,15 @@
 
 **[下载 V7.0.4 · Windows x64 便携版（4.15 MiB）](https://github.com/ycmchong/ClackClackPlus/releases/download/v7.0.4/ClackClack-Personal-v7.0.4.exe)** · [最新版本与校验信息](https://github.com/ycmchong/ClackClackPlus/releases/latest) · [历史版本](https://github.com/ycmchong/ClackClackPlus/releases)
 
+## 运行演示
+
+| 单猫模式 | 双猫模式 | Party Time |
+| :---: | :---: | :---: |
+| ![暹罗猫敲键盘并点击鼠标，按键名称随动作飘起](docs/solo.gif) | ![黑德文敲键盘，银虎斑美短跟随鼠标](docs/duo.gif) | ![橘猫打碟，蓝白猫戴着耳机跟随节拍摇摆](docs/party.gif) |
+| 暹罗猫包办键盘和鼠标 | 黑德文敲键盘，美短管鼠标 | 橘猫打碟，蓝白猫戴耳机伴舞 |
+
+动图录自 V7.0.4 浏览器预览版。Party Time 演示使用 120 BPM 模拟节拍，桌面版跟随系统播放的声音律动。
+
 ## 快速开始
 
 1. 使用 Windows 10 2004 或更高版本、Windows 11（x64）。需要 WebView2 Runtime，无需安装 .NET。

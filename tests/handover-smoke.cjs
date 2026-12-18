@@ -27,7 +27,36 @@ const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("nod
  await page.waitForTimeout(110);
  await page.locator("#pet").screenshot({path:"artifacts/dual-ragdoll.png"});
  const result=await page.evaluate(async()=>{
-  const {walk}=await loadModule("life.js"),{handoverFrame,drawWalkingCat}=await loadModule("handover.js");
+  const {Life,walk}=await loadModule("life.js"),{handoverFrame,drawWalkingCat}=await loadModule("handover.js");
+  const clock=Date.now;
+  try {
+   for(const side of [1,-1])for(const delay of [800,1300,1600,2460]){
+    let now=100000;
+    Date.now=()=>now;
+    const life=new Life(), field=side===1?"breed":"mouseBreed";
+    let cfg={duo:true,workMode:"desk",handoverAnimation:true,[field]:"american"};
+    function pick(id){
+      const next={...cfg,[field]:id};
+      life.configure(cfg,next);cfg=next;
+    }
+    const pose=()=>life.frame({pressed:new Set(),buttons:new Set()},side,now,true).walk;
+    pick("black");pose();
+    now+=delay;
+    const before=pose();
+    pick("ragdoll");pick("devon");
+    const after=pose();
+    if(JSON.stringify(before)!==JSON.stringify(after))throw Error("jump at "+delay+" side "+side);
+    now=102470;
+    const next=pose();
+    if(delay>=1120){
+      if(next?.breed!=="black" || next.x!==231)throw Error("arrival interrupted");
+      now+=1800;
+      if(pose()?.breed!=="devon")throw Error("wrong final selection");
+      now+=670;
+    }else if(next)throw Error("departure restarted");
+    if(pose())throw Error("extra handover");
+   }
+  }finally{Date.now=clock}
   const {breedIds}=await loadModule("breeds.js");
   const tile=document.createElement("canvas"),sheet=document.createElement("canvas");
   tile.width=300;tile.height=310;sheet.width=1080;sheet.height=744;

@@ -80,6 +80,9 @@ export class Life {
         if(change && (change.start===null || s.last-change.start<1120)){
           // A second selection during departure only replaces the incoming cat.
           change.to=cfg[field];
+        }else if(change){
+          // Let the visible cat finish arriving. Keep only the latest request.
+          change.next=cfg[field]===change.to ? null : cfg[field];
         }else{
           s.change={from:old[field],to:cfg[field],start:null};
         }
@@ -194,7 +197,13 @@ export class Life {
     const slot=side===1?this.key:this.mouse;
     if(slot.change){
       slot.change.start??=now;
-      const elapsed=(now-slot.change.start)/1000;
+      let elapsed=(now-slot.change.start)/1000;
+      if(elapsed>=2.47 && slot.change.next){
+        const {to,next}=slot.change;
+        slot.change={from:to,to:next,start:now};
+        slot.last=now;
+        elapsed=0;
+      }
       if(elapsed<2.47){
         this.moving=true;
         return {...base,action:"handover",walk:walk(slot.change,elapsed,side),sleeping:false};

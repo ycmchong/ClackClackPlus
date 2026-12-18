@@ -1,5 +1,7 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
-process.chdir(__dirname);
+
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
@@ -16,7 +18,7 @@ process.chdir(__dirname);
     await p.evaluate(t=>window.tick=100000+t,ms);
     await p.waitForTimeout(175);
     const snapshot=await p.evaluate(()=>__mosslingDebug.snapshot());
-    if(name)await p.locator('#pet').screenshot({path:'desktop/bin/'+name+'.png'});
+    if(name)await p.locator('#pet').screenshot({path:'artifacts/'+name+'.png'});
     console.log(name,snapshot.actions,snapshot.headphones);
     if(expected)assert.deepEqual(snapshot.actions.map(a=>a??null),expected);
     return snapshot;

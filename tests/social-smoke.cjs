@@ -1,5 +1,7 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-process.chdir(__dirname);
+
 (async()=>{
  const b=await chromium.launch({channel:'chrome',headless:true});
  try{
@@ -44,7 +46,7 @@ process.chdir(__dirname);
    await set({workMode:'dj'});await wait(1500);shot(7);
    return {list,img:sheet.toDataURL().split(',')[1]};
  });
- fs.writeFileSync('desktop/bin/pair67.png',Buffer.from(result.img,'base64'));
+ fs.writeFileSync('artifacts/pair67.png',Buffer.from(result.img,'base64'));
  console.log(result.list);
  assert.deepEqual(result.list,['nuzzle','groom','tail','poke','highFive','peek','yawn']);
  await p.reload();await p.waitForFunction(()=>window.__mosslingDebug);

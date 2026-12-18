@@ -1,3 +1,5 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 (async()=>{
@@ -31,4 +33,3 @@ const assert = require("node:assert/strict");
  }
  }finally{await browser.close()}
 })()
-

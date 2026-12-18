@@ -1,5 +1,7 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require('playwright'), sharp=require('sharp'), assert=require('node:assert/strict');
-process.chdir(__dirname);
+
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
@@ -30,8 +32,8 @@ process.chdir(__dirname);
     assert.ok(new Set(regions.map(b=>b.toString('base64'))).size>5);
   }
   await sharp(Buffer.concat(buffers),{raw:{width:480,height:260*36,channels:3,pageHeight:260}})
-    .gif({delay:100,loop:0}).toFile('sleep-preview.gif');
-  assert.equal((await sharp('sleep-preview.gif',{animated:true}).metadata()).pages,36);
+    .gif({delay:100,loop:0}).toFile('artifacts/sleep-preview.gif');
+  assert.equal((await sharp('artifacts/sleep-preview.gif',{animated:true}).metadata()).pages,36);
   assert.deepEqual(errors,[]);console.log('36 frames, back and glyph motion OK');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -2,9 +2,9 @@ const fs = require("node:fs");
 process.chdir(__dirname);
 
 const assets = {};
-for (const file of fs.readdirSync("original/assets")) {
+for (const file of fs.readdirSync("assets")) {
   if (file.endsWith(".wav")) {
-    assets[file] = fs.readFileSync("original/assets/" + file, "base64");
+    assets[file] = fs.readFileSync("assets/" + file, "base64");
   }
 }
 for (const file of fs.readdirSync("src")) {

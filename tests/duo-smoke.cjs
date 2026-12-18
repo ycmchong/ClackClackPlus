@@ -1,3 +1,5 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const file=require('node:url').pathToFileURL(require('node:path').resolve('Clack-Clack.html')).href;
 (async()=>{
@@ -10,7 +12,7 @@ const file=require('node:url').pathToFileURL(require('node:path').resolve('Clack
   const wait=ms=>p.waitForTimeout(ms),snap=()=>p.evaluate(()=>__mosslingDebug.snapshot());
   const set=cfg=>p.evaluate(c=>__mosslingDebug.setSettings(c),cfg);
   const emit=data=>p.evaluate(d=>__mosslingDebug.desktopInput(d),data);
-  const shot=name=>p.locator('#pet').screenshot({path:'desktop/bin/'+name+'.png'});
+  const shot=name=>p.locator('#pet').screenshot({path:'artifacts/'+name+'.png'});
   await p.goto(file);await p.waitForFunction(()=>window.__mosslingDebug,null,{timeout:5000});
   assert.equal((await snap()).partner,null);
   await set({breed:'black',handoverAnimation:false,duelVoice:false});

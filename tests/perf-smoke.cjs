@@ -1,6 +1,8 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 // node perf-smoke.cjs [html ...]   Compare builds in the same Chromium session.
 const {chromium}=require('playwright'), path=require('node:path'), {pathToFileURL}=require('node:url');
-process.chdir(__dirname);
+
 async function test(browser,file){
   const page=await browser.newPage({viewport:{width:1050,height:840}});
   const errors=[];

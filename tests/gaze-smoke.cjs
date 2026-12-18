@@ -1,3 +1,5 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 // Run after node build.cjs. Optional argument: PNG of the mirrored pair looking up-right.
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
@@ -29,7 +31,7 @@ const path = require("node:path");
         return ellipse.call(this, x, y, rx, ry, ...args);
       };
     });
-    await page.goto(pathToFileURL(path.join(__dirname, "Clack-Clack.html")).href);
+    await page.goto(pathToFileURL(path.resolve("Clack-Clack.html")).href);
     await page.waitForFunction(() => window.__mosslingDebug, null, { polling: 50, timeout: 4000 });
     await page.evaluate(() => window.__mosslingDebug.setSettings({
       duo: true, keyboardBreed: "american", mouseBreed: "devon", scale: 1,

@@ -646,7 +646,14 @@ class SceneRenderer {
     const green=settings.streamBackground==="green";
     ctx.save();
     const anchor=side===1 ? 276 : (pose.lie ? 121 : 170);
-    ctx.translate(anchor+(pose.shift||0),135+78*(pose.lie||0));
+    // Keep the entire trail inside the backing canvas, including mirrored
+    // layouts with a numpad. Apply one correction so the Zs can still drift.
+    const {a,e}=ctx.getTransform();
+    const start=anchor+(pose.shift||0);
+    const edge=e+a*(start+side*25);
+    const pad=17*Math.abs(a);
+    const offset=(Math.max(pad,Math.min(ctx.canvas.width-pad,edge))-edge)/a;
+    ctx.translate(start+offset,135+78*(pose.lie||0));
     ctx.fillStyle=green?"#ffe3ae":"#d8e5ff";
     ctx.strokeStyle="#424660";
     ctx.lineWidth=2.6;
@@ -810,7 +817,13 @@ window.addEventListener("pet-suspend", ({detail}) => {
   if(suspended===detail)return;
   suspended=detail;
   An();
-  if (suspended) { we.keyboardLayer=we.mouseLayer=undefined; life.reset(); partner?.controller.resetInput(true); st.resetInput(true); Ht.reset(); }
+  if (suspended) {
+    // Keep the same idle timestamps as the pose controllers while hidden.
+    we.keyboardLayer=we.mouseLayer=undefined;
+    partner?.controller.resetInput(true);
+    st.resetInput(true);
+    Ht.reset();
+  }
   else { un = performance.now(); Ce(); }
 });
 let As = 0;
@@ -1090,7 +1103,7 @@ function Dr(t) {
   life.moving=false;
   rendered=e;
   companion=partner?.update(o,now,a,D);
-  if(Wt)life.key.last=now;
+  if(Wt){life.key.last=now;life.key.napStart=null;life.key.depth=0;}
   if(!D.paused && !D.reducedMotion && !n && !s && !Wt){
     rendered=life.frame(e,1,now,!!partner);
     if(companion){

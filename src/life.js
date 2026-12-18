@@ -19,6 +19,7 @@ function wake(s,now) {
     s.tilt=Math.random()<.5?-1:1;
   }
   s.last=now;
+  s.napStart=null;
 }
 function walk(change,elapsed,side) {
   const entering=elapsed>=1.12;
@@ -67,6 +68,8 @@ export class Life {
     for(const [s,field] of [[this.key,"breed"],[this.mouse,"mouseBreed"]]){
       if(old[field] && old[field]!==cfg[field]){
         s.last=Date.now();
+        s.napStart=null;
+        s.depth=0;
         s.wake=0;
         s.change={from:old[field],to:cfg[field],start:null};
       }
@@ -253,7 +256,10 @@ export class Life {
     const yawnTime=duo && this.social && side===-1 && Math.abs(this.key.last-this.mouse.last)<2400
       ? (now-this.key.last)/1000-this.key.jitter-this.yawnDelay : local;
     const yawn=envelope(yawnTime,21,21.8,22.4,23.25);
-    const napTime=Math.min(local,yawnTime)-24;
+    // Once asleep, another cat's input must not move our breath or glyph clock.
+    const pending=Math.min(local,yawnTime)-24;
+    if(slot.napStart==null && pending>0)slot.napStart=now-pending*1000;
+    const napTime=slot.napStart==null ? pending : (now-slot.napStart)/1000;
     const lie=ease(napTime/1.45);
     const reach=envelope(local,17.3,18.0,18.5,19.45);
     slot.depth=lie;

@@ -1,7 +1,9 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
-process.chdir(__dirname);
+
 (async()=>{
  const b=await chromium.launch({channel:'chrome',headless:true});
  try{

@@ -1,5 +1,7 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require("playwright"),fs=require("node:fs"),assert=require("node:assert/strict");
-process.chdir(__dirname);
+
 (async()=>{
  const browser=await chromium.launch({channel:"chrome",headless:true});
  try{
@@ -23,7 +25,7 @@ process.chdir(__dirname);
  await page.waitForFunction(()=>window.__mosslingDebug.snapshot().actions[0]==="handover",null,{timeout:2000});
  await page.evaluate(()=>{Date.now=()=>100060});
  await page.waitForTimeout(110);
- await page.locator("#pet").screenshot({path:"desktop/bin/dual-ragdoll.png"});
+ await page.locator("#pet").screenshot({path:"artifacts/dual-ragdoll.png"});
  const result=await page.evaluate(async()=>{
   const {walk}=await loadModule("life.js"),{handoverFrame,drawWalkingCat}=await loadModule("handover.js");
   const {breedIds}=await loadModule("breeds.js");
@@ -65,7 +67,7 @@ process.chdir(__dirname);
   }
   return {count,failures,sheet:sheet.toDataURL().split(",")[1]};
  });
- fs.writeFileSync("desktop/bin/handover.png",Buffer.from(result.sheet,"base64"));
+ fs.writeFileSync("artifacts/handover.png",Buffer.from(result.sheet,"base64"));
  console.log(result.count,Object.entries(result.failures).map(([id,a])=>[id,a.length,a[0],a.at(-1)]));
  assert.equal(Object.keys(result.failures).length,0);
  }finally{await browser.close()}

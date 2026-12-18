@@ -1,6 +1,8 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 const {chromium}=require('playwright');
 const fs=require('node:fs'), assert=require('node:assert/strict');
-process.chdir(__dirname);
+
 (async()=>{
  const b=await chromium.launch({channel:'chrome',headless:true});
  try {
@@ -32,7 +34,7 @@ process.chdir(__dirname);
    }
    return sheet.toDataURL().split(',')[1];
   });
-  fs.writeFileSync('desktop/bin/expressions.png',Buffer.from(sheet,'base64'));
+  fs.writeFileSync('artifacts/expressions.png',Buffer.from(sheet,'base64'));
   assert.deepEqual(errors,[]);console.log("13 breeds × 4 states OK");
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

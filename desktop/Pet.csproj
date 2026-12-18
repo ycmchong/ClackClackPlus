@@ -5,8 +5,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>ClackClack-Personal-v6.7.3</AssemblyName>
-    <Version>6.7.3</Version>
+    <AssemblyName>ClackClack-Personal-v6.7.4</AssemblyName>
+    <Version>6.7.4</Version>
     <ApplicationIcon>Pet.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>

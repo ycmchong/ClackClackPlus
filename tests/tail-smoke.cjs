@@ -1,3 +1,5 @@
+process.chdir(require("node:path").resolve(__dirname,".."));
+require("node:fs").mkdirSync("artifacts",{recursive:true});
 // node tail-smoke.cjs [optional contact sheet.png] after node build.cjs
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
@@ -15,7 +17,7 @@ const path = require("node:path");
       Date.now = () => window.now;
       Math.random = () => .5;
     });
-    await page.goto(pathToFileURL(path.join(__dirname,"Clack-Clack.html")).href);
+    await page.goto(pathToFileURL(path.resolve("Clack-Clack.html")).href);
     await page.waitForFunction(() => window.__mosslingDebug);
     const result = await page.evaluate(async () => {
       const api = window.__mosslingDebug, canvas = document.querySelector("#pet");

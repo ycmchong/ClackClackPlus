@@ -21,6 +21,13 @@
   }
   try {
     await wait(300);
+    if(window.testMode==="--test-menu"){
+      await api.setSettings({duo:true,clickThrough:false});
+      await wait(400);
+      await send({action:"menu"});
+      await send({action:"finished",ok:true,done});
+      return;
+    }
     if(window.testMode!=="--test"){
       if(window.testMode==="--test-save") await api.setSettings({
         duo:true,keyboardBreed:"devon",mouseBreed:"american",mouseVolume:37,

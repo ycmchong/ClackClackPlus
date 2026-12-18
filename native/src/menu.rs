@@ -1,6 +1,9 @@
 use super::*;
 use win::wide;
 
+const BACKGROUND: u32 = 0x2b2b2b;
+const DIVIDER: u32 = 13;
+
 // Rebuild on open so custom names and role check marks always match the renderer.
 pub unsafe fn popup(p: &Pet) -> usize {
     let m = CreatePopupMenu();
@@ -60,9 +63,21 @@ pub unsafe fn popup(p: &Pet) -> usize {
     ] {
         item(m, id, text, false);
     }
-    AppendMenuW(m, MF_SEPARATOR, 0, std::ptr::null());
+    // The native separator paints a light band even with owner-drawn neighbors.
+    AppendMenuW(
+        m,
+        MF_OWNERDRAW | MF_GRAYED | MF_DISABLED,
+        DIVIDER as usize,
+        label(""),
+    );
     item(m, 11, "重启 Clack Clack", false);
     item(m, 12, "退出 Clack Clack", false);
+    let background = CreateSolidBrush(BACKGROUND);
+    let mut info = MENUINFO::default();
+    info.cbSize = std::mem::size_of::<MENUINFO>() as u32;
+    info.fMask = MIM_BACKGROUND | MIM_APPLYTOSUBMENUS;
+    info.hbrBack = background;
+    SetMenuInfo(m, &info);
     let mut pos = POINT::default();
     GetCursorPos(&mut pos);
     SetForegroundWindow(p.h);
@@ -76,6 +91,7 @@ pub unsafe fn popup(p: &Pet) -> usize {
         std::ptr::null(),
     );
     DestroyMenu(m);
+    DeleteObject(background);
     LABELS.with(|rows| rows.borrow_mut().clear());
     PostMessageW(p.h, WM_NULL, 0, 0);
     id as usize
@@ -107,7 +123,7 @@ pub unsafe fn paint(h: HWND, msg: u32, l: isize) -> bool {
             return false;
         }
         m.itemWidth = px(174) as u32;
-        m.itemHeight = px(22) as u32;
+        m.itemHeight = px(if m.itemID == DIVIDER { 9 } else { 22 }) as u32;
         return true;
     }
     let d = &*(l as *const DRAWITEMSTRUCT);
@@ -115,13 +131,24 @@ pub unsafe fn paint(h: HWND, msg: u32, l: isize) -> bool {
         return false;
     }
     let dc = d.hDC;
-    let brush = CreateSolidBrush(if d.itemState & ODS_SELECTED != 0 {
+    let brush = CreateSolidBrush(if d.itemID != DIVIDER && d.itemState & ODS_SELECTED != 0 {
         0x444444
     } else {
-        0x2b2b2b
+        BACKGROUND
     });
     FillRect(dc, &d.rcItem, brush);
     DeleteObject(brush);
+    if d.itemID == DIVIDER {
+        let mut line = d.rcItem;
+        line.left += px(9);
+        line.right -= px(9);
+        line.top += (line.bottom - line.top) / 2;
+        line.bottom = line.top + 1;
+        let rule = CreateSolidBrush(0x414141);
+        FillRect(dc, &line, rule);
+        DeleteObject(rule);
+        return true;
+    }
     let saved = SaveDC(dc);
     SetBkMode(dc, TRANSPARENT as i32);
     SetTextColor(dc, 0xffffff);

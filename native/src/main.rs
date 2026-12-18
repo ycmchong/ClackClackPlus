@@ -235,7 +235,9 @@ impl Pet {
     fn popup(&mut self) {
         let id = unsafe { menu::popup(self) };
         self.action("resetInput", "");
-        self.choose(id)
+        if self.test != "--test-menu" {
+            self.choose(id)
+        }
     }
     fn message(&mut self, d: Value) {
         match d["action"].as_str().unwrap_or_default() {
@@ -347,7 +349,12 @@ fn pet(window: WebviewWindow, data: Value) {
 
 fn main() {
     let test = std::env::args()
-        .find(|s| matches!(&**s, "--test" | "--test-save" | "--test-restore"))
+        .find(|s| {
+            matches!(
+                &**s,
+                "--test" | "--test-menu" | "--test-save" | "--test-restore"
+            )
+        })
         .unwrap_or_default();
     let checking = !test.is_empty();
     let mutex = unsafe {

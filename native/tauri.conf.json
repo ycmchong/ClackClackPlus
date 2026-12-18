@@ -1,6 +1,6 @@
 {
   "productName": "Clack Clack Personal",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "identifier": "com.clackclack.personal",
   "build": {
     "frontendDist": "ui"

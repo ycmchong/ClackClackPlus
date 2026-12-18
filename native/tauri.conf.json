@@ -1,0 +1,20 @@
+{
+  "productName": "Clack Clack Personal",
+  "version": "7.0.0",
+  "identifier": "com.clackclack.personal",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../desktop/Pet.ico"
+    ]
+  }
+}

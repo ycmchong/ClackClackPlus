@@ -3,8 +3,8 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $dir = Join-Path $root ("artifacts/startup-" + [guid]::NewGuid().ToString("N"))
-$project = [xml](Get-Content "$root/desktop/Pet.csproj" -Raw)
-$exe = $project.Project.PropertyGroup.AssemblyName + ".exe"
+$version=(Get-Content "$root/native/tauri.conf.json" -Raw|ConvertFrom-Json).version
+$exe="ClackClack-Personal-v$version.exe"
 $mock = @{writes=0;entry=$null}
 function Get-ItemProperty { param($LiteralPath,$ErrorAction)
     [pscustomobject]@{ClackClackPersonal=$mock.entry}
@@ -17,10 +17,10 @@ function Set-ItemProperty { param($LiteralPath,$Name,$Value)
     $mock.entry=$Value
     $mock.writes++
 }
-New-Item -ItemType Directory -Force "$dir/desktop/bin/publish","$dir/dist" | Out-Null
+New-Item -ItemType Directory -Force "$dir/native/target/release","$dir/dist" | Out-Null
 try {
-    Copy-Item "$root/desktop/bin/publish/$exe" "$dir/desktop/bin/publish"
-    Copy-Item "$root/desktop/Pet.csproj" "$dir/desktop"
+    Copy-Item "$root/native/target/release/clack-pet.exe" "$dir/native/target/release"
+    Copy-Item "$root/native/tauri.conf.json" "$dir/native"
     Copy-Item "$root/publish.ps1" $dir
     $dir = (Resolve-Path -LiteralPath $dir).Path
     $old = Join-Path $dir 'dist/ClackClack-Personal-v6.0.exe'

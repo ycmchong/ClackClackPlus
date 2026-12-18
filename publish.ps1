@@ -2,24 +2,21 @@ param([switch]$StageOnly,[switch]$Promote)
 $ErrorActionPreference="Stop"
 Push-Location $PSScriptRoot
 try {
-    $project = [xml](Get-Content -LiteralPath desktop/Pet.csproj -Raw)
-    $name = $project.Project.PropertyGroup.AssemblyName + ".exe"
-    $staged = Join-Path $PSScriptRoot "desktop/bin/publish/$name"
+    $version = (Get-Content -Raw native/tauri.conf.json | ConvertFrom-Json).version
+    $name = "ClackClack-Personal-v$version.exe"
+    $staged = Join-Path $PSScriptRoot "native/target/release/clack-pet.exe"
     if (!$Promote) {
-        node build.cjs
+        node native/prepare.cjs
         if ($LASTEXITCODE) { throw "HTML build failed" }
-        $sources = @()
-        if (Get-ChildItem -Path "$PSScriptRoot/desktop/packages/*.nupkg" -ErrorAction SilentlyContinue) {
-            $sources = @('--source', (Resolve-Path desktop/packages).Path)
-        }
-        dotnet restore desktop/Pet.csproj --packages "$PSScriptRoot/desktop/packages/cache" @sources
-        if ($LASTEXITCODE) { throw "Dependency restore failed" }
-        dotnet publish desktop/Pet.csproj -c Release -o desktop/bin/publish --no-restore
-        if ($LASTEXITCODE) { throw "Publish failed" }
+        cargo build --manifest-path native/Cargo.toml --release --locked
+        if ($LASTEXITCODE) { throw "Rust build failed" }
     }
     $build = Get-Item -LiteralPath $staged
-    if (!$build.Length -or $build.VersionInfo.ProductVersion.Split('+')[0] -ne $project.Project.PropertyGroup.Version) {throw "Unexpected staged version"}
+    if (!$build.Length -or $build.VersionInfo.ProductVersion.Split('+')[0] -ne $version) {throw "Unexpected staged version"}
     if ($StageOnly) { $build; return }
+    if (Get-Process -Name "ClackClack-Personal*" -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith("$PSScriptRoot\", [System.StringComparison]::OrdinalIgnoreCase) }) {
+        throw "Exit the running pet from the tray before promoting."
+    }
     $dist = Join-Path $PSScriptRoot "dist"
     New-Item -ItemType Directory -Force $dist | Out-Null
     $dest = Join-Path $dist $name
@@ -37,7 +34,7 @@ try {
         foreach($exe in Get-ChildItem -LiteralPath $folder -File -Filter 'ClackClack-Personal*.exe'){
             if($exe.Name -eq $name -or $exe.Name -notmatch '^ClackClack-Personal(?:-v([0-9]+(?:\.[0-9]+){0,3}))?\.exe$'){continue}
             $old = $Matches[1]
-            if($old -and [version]($old -replace '^([0-9]+)$','$1.0') -ge [version]$project.Project.PropertyGroup.Version){continue}
+            if($old -and [version]($old -replace '^([0-9]+)$','$1.0') -ge [version]$version){continue}
             if ($startup -eq ('"' + $exe.FullName + '"') -or $startup -eq $exe.FullName) {
                 $newCommand = '"' + $dest + '"'
                 if ((Get-ItemPropertyValue -LiteralPath $runKey -Name $runName) -ne $startup) {

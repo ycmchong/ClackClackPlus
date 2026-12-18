@@ -699,7 +699,7 @@ const z = "0.2.44",
     "keyboardSound",
     "mouseSound",
   ],
-  b = "__TAURI_INTERNALS__" in window,
+  b = !window.petHost && "__TAURI_INTERNALS__" in window,
   R = b && navigator.platform.startsWith("Win"),
   windowsHost = !!window.chrome?.webview,
   supportsStartup = b || windowsHost;

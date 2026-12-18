@@ -26,7 +26,10 @@ function walk(change,elapsed,side) {
   const progress=entering?(elapsed-1.12)/1.35:elapsed/1.12;
   const u=entering?1-progress:progress;
   const stand=ease(u/.32), direction=entering?-side:side;
-  const distance=350*ease((u-.08)/.92);
+  // Accelerate away from the seat. The two actors meet at zero opacity
+  // instead of spending part of both walks stationary beyond the fade.
+  const travel=Math.max(0,(u-.08)/.92);
+  const distance=282*travel*travel*(2-travel);
   return {
     breed:entering?change.to:change.from,x:231+distance*side,y:330-6*stand,
     heading:direction*stand,stand,look:direction*.56*stand,pitch:0,
@@ -35,7 +38,7 @@ function walk(change,elapsed,side) {
     // Rising is the reverse of sitting. turningToExit is only for a fully
     // standing cat pivoting during the single-cat handover.
     settlingAtKeys:stand<1,
-    alpha:1-ease((distance-102)/180)
+    alpha:1-ease((distance-132)/150)
   };
 }
 export class Life {
@@ -61,9 +64,11 @@ export class Life {
     if(!!old.duo!==!!cfg.duo || old.workMode!==cfg.workMode ||
        old.paused!==cfg.paused || old.reducedMotion!==cfg.reducedMotion ||
        old.privacyMode!==cfg.privacyMode || old.pairInteractions!==cfg.pairInteractions) this.reset();
-    if(!old.duo || !cfg.duo || cfg.workMode!=="desk" || cfg.paused || cfg.reducedMotion || !cfg.handoverAnimation){
+    const animate=old.duo && cfg.duo && cfg.workMode==="desk" &&
+      !cfg.paused && !cfg.reducedMotion && cfg.handoverAnimation;
+    if (!animate) {
       this.key.change=this.mouse.change=null;
-      return;
+      return; // An instant coat change preserves the current pose, even asleep.
     }
     for(const [s,field] of [[this.key,"breed"],[this.mouse,"mouseBreed"]]){
       if(old[field] && old[field]!==cfg[field]){
@@ -71,7 +76,13 @@ export class Life {
         s.napStart=null;
         s.depth=0;
         s.wake=0;
-        s.change={from:old[field],to:cfg[field],start:null};
+        const change=s.change;
+        if(change && (change.start===null || s.last-change.start<1120)){
+          // A second selection during departure only replaces the incoming cat.
+          change.to=cfg[field];
+        }else{
+          s.change={from:old[field],to:cfg[field],start:null};
+        }
       }
     }
   }

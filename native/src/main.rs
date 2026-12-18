@@ -255,9 +255,27 @@ impl Pet {
                 }
             }
             "state" => {
-                self.state = d;
+                let previous = std::mem::replace(&mut self.state, d);
+                // A breed or nickname change only affects the next menu.
+                if [
+                    "mode",
+                    "paused",
+                    "privacy",
+                    "labels",
+                    "pass",
+                    "top",
+                    "fullscreen",
+                    "targets",
+                ]
+                .iter()
+                .all(|key| previous[*key] == self.state[*key])
+                {
+                    return;
+                }
                 let top = self.test.is_empty() && self.state["top"] == true;
-                let _ = self.w.set_always_on_top(top);
+                if previous["top"] != self.state["top"] {
+                    let _ = self.w.set_always_on_top(top);
+                }
                 let tip = if self.state["privacy"] == true {
                     " · 隐私模式"
                 } else if self.state["paused"] == true {

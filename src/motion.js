@@ -1897,7 +1897,10 @@ class DeskTransition {
       this.active = false;
       return;
     }
-    if (o === this.current) return;
+    if (o === this.current) {
+      if (!n) this.finish();
+      return;
+    }
     const s = this.current;
     this.current = o;
     if (!n) {

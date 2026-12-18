@@ -665,7 +665,6 @@ window.addEventListener("pet-suspend", ({detail}) => {
   }
   else { un = performance.now(); Ce(); }
 });
-let As = 0;
 function Br(t) {
   const o = Lt("#toast");
   o.textContent = t;
@@ -688,6 +687,10 @@ function vo(t) {
     e = t.workMode === "dj";
   o !== e && (st.resetInput(), e || Ht.reset());
   if (e && t.paused) Ht.reset();
+  // A cat taking over a sleeping station must start with an awake controller.
+  const animate = t.handoverAnimation && !t.paused && !t.reducedMotion && Gt();
+  if ((animate && D.breed !== t.breed) || o !== e || !!D.duo !== !!t.duo) st.lastAction = Date.now();
+  if (partner && ((animate && D.mouseBreed !== t.mouseBreed) || o !== e)) partner.controller.lastAction = Date.now();
   life.configure(D,t);
   Xe.configure(D, t);
   D = {
@@ -710,7 +713,7 @@ function vo(t) {
   Ni(Xi(D.language, D.systemLanguage));
   const n = performance.now();
   _e.select(D.workMode, n, !partner && !D.reducedMotion && Gt() && !D.paused);
-  Me.select(D.breed, n, !partner && !switched && D.handoverAnimation && Gt() && !D.paused);
+  Me.select(D.breed, n, !partner && !switched && animate);
   En(n);
   Qn();
   ue?.setSettings(t);
@@ -736,13 +739,11 @@ function Qn() {
   );
 }
 async function zr(t) {
-  const o = ++As;
   try {
-    const e = await pt.updateSettings(t);
-    o === As && vo(e);
+    // PetController notifies vo synchronously, including auto-swap and settings UI.
+    await pt.updateSettings(t);
   } catch (e) {
     Oe(e);
-    vo(D);
   }
 }
 function He() {
@@ -821,6 +822,9 @@ function Dr(t) {
       [rendered,companion]=life.pair(rendered,companion,now);
     }
   }
+  // Allow the springs to settle after the last transition frame before
+  // switching back to the longer idle interval.
+  if (life.moving || Wt || s) wakeUntil = t + 180;
   we.draw(rendered,D,now,Wt,a,s,companion);
   un = t;
   be = t;
@@ -866,11 +870,7 @@ function Ie(t,urgent=false) {
     const idleFor = Date.now() - Math.max(st.lastAction,partner?.controller.lastAction ?? 0);
     const decorOnly = !Me.playing && !_e.playing && idleFor > 1200 && D.workMode === 'desk' &&
       !st.pose.active && !buddy?.active && !buddy?.bubbles.length && !st.pose.bubbles.length && t >= wakeUntil;
-    if((rendered?.walk || companion?.walk) && !D.paused){
-      scheduleActive();
-    } else if(life.moving && t>=wakeUntil && !st.pose.active && !buddy?.active){
-      mo=setTimeout(()=>Ie(performance.now()),30);
-    } else if (decorOnly) {
+    if (decorOnly) {
       // Keep idle ear twitches and blinks from doubling the pair's redraw rate.
       const delay = rendered.sleeping && (!buddy || companion?.sleeping) ? (D.reducedMotion ? 200 : 100) : buddy?.smoothFrame || st.pose.smoothFrame ? 42 : 90;
       mo = setTimeout(() => Ie(performance.now()), delay);

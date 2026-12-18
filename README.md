@@ -1,10 +1,10 @@
-# ClackClackPlus · V7.0.2
+# ClackClackPlus · V7.0.3
 
 基于 Clack Clack 0.2.44 安装包前端整理的个人桌宠。提供 13 个品种、单猫和双猫模式、键鼠动画、空闲互动和 Party Time。原作及素材归原作者所有，本仓库用于个人本地维护。前端来自格式化的编译产物，部分变量仍是短名。
 
 ## 运行
 
-- Windows 10 2004 或更高版本、Windows 11 x64，使用 Rust + Tauri 2，需要 WebView2 Runtime，无需 .NET。双击 `dist/ClackClack-Personal-v7.0.2.exe`。程序未签名。旧版和新版共用单实例锁，切换版本前先从托盘退出。
+- Windows 10 2004 或更高版本、Windows 11 x64，使用 Rust + Tauri 2，需要 WebView2 Runtime，无需 .NET。双击 `dist/ClackClack-Personal-v7.0.3.exe`。程序未签名。旧版和新版共用单实例锁，切换版本前先从托盘退出。
 - 浏览器可直接打开 `Clack-Clack.html`。网页只响应页内输入，Party Time 使用 120 BPM 模拟节拍。桌面版分析系统播放声音，视频和人声也可能触发动作。不会使用麦克风或保存音频。
 - 左键拖动，右键或托盘菜单切换模式、换猫或进入设置。双猫默认由黑德文负责键盘、美短负责鼠标，可分别换班或交换分工。空闲约 25 到 28 秒后会趴睡。通用设置可以关闭双猫互动、减少动态效果或启用全屏隐藏。
 - 键名飘字默认开启，输入密码或共享屏幕前请开启隐私模式，或在键鼠同步页关闭飘字。隐私模式显示随机符号，仍可看到操作节奏。开启完全穿透后可从托盘恢复。
@@ -40,6 +40,7 @@ cargo test --manifest-path native/Cargo.toml --release --locked
 
 ```powershell
 node tests/perf.cjs --duo Clack-Clack.html
+node tests/transitions.cjs --check
 node tests/soak.cjs 12
 node tests/gaze-smoke.cjs artifacts/gaze.png
 node tests/tail-smoke.cjs artifacts/tails.png
